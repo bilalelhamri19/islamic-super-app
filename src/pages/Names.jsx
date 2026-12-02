@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { Search } from 'lucide-react';
 import styles from './Names.module.css';
 
 const NAMES_OF_ALLAH = [
@@ -105,6 +107,15 @@ const NAMES_OF_ALLAH = [
 
 export default function Names() {
   const { t } = useTranslation();
+  const [query, setQuery] = useState('');
+
+  const normalizedQuery = query.trim().replace(/[\u064B-\u065F\u0670]/g, '');
+  const filteredNames = normalizedQuery
+    ? NAMES_OF_ALLAH.filter((item) => {
+        const plainName = item.name.replace(/[\u064B-\u065F\u0670]/g, '');
+        return plainName.includes(normalizedQuery) || item.meaning.includes(normalizedQuery);
+      })
+    : NAMES_OF_ALLAH;
 
   return (
     <div className={styles.container}>
@@ -114,10 +125,20 @@ export default function Names() {
           <h2 className={styles.pageTitle}>{t('names.title')}</h2>
           <p className={styles.pageSub}>{t('names.subtitle')}</p>
         </div>
+        <div className={styles.searchWrap}>
+          <Search size={17} className={styles.searchIcon} />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t('names.search_placeholder')}
+            className={styles.searchInput}
+          />
+        </div>
       </div>
 
       <div className={styles.gridContainer}>
-        {NAMES_OF_ALLAH.map((item) => (
+        {filteredNames.map((item) => (
           <div key={item.id} className={styles.nameCard}>
             <div className={styles.cardHeader}>
               <span className={styles.numberBadge}>{item.id}</span>

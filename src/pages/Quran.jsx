@@ -293,7 +293,13 @@ export default function Quran() {
                 onClick={() => handleVerseClick(ayah.number)}
               >
                 <div className={styles.verseNumberWrap}>
-                  <div className={styles.verseNumber}>{ayah.number}</div>
+                  <div className={styles.verseNumber}>
+                    <svg className={styles.verseStarSvg} viewBox="0 0 40 40" aria-hidden="true">
+                      <rect x="7" y="7" width="26" height="26" rx="4" fill="none" stroke="currentColor" strokeWidth="1.6" />
+                      <rect x="7" y="7" width="26" height="26" rx="4" fill="none" stroke="currentColor" strokeWidth="1.6" transform="rotate(45 20 20)" />
+                    </svg>
+                    <span className={styles.verseNumText}>{ayah.number}</span>
+                  </div>
                   <button
                     className={`${styles.bookmarkBtn} ${isBookmarked(selectedSurah, ayah.number) ? styles.bookmarkBtnActive : ''}`}
                     onClick={(e) => { e.stopPropagation(); toggleBookmark(selectedSurah, ayah.number); }}
@@ -322,7 +328,14 @@ export default function Quran() {
 
       <div className={styles.audioPlayer}>
         <div className={styles.playerInfo}>
-          <span className={styles.reciterName}>{currentReciterObj.name}</span>
+          <div className={styles.playerInfoRow}>
+            {isPlaying && (
+              <div className={styles.waveform} aria-hidden="true">
+                <span /><span /><span /><span />
+              </div>
+            )}
+            <span className={styles.reciterName}>{currentReciterObj.name}</span>
+          </div>
           <span className={styles.nowPlaying}>
             {t('home.surah')} {currentSurahObj?.name.replace('سُورَةُ ', '') || '...'}
           </span>

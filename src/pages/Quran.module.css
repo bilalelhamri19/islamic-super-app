@@ -270,26 +270,30 @@
 }
 
 .verseNumber {
-  width: 34px;
-  height: 34px;
-  background: var(--secondary-ivory);
-  border: 1.5px solid rgba(200, 147, 46, 0.45);
-  border-radius: 10px;
-  transform: rotate(45deg);
+  position: relative;
+  width: 40px;
+  height: 40px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 0.82rem;
-  font-weight: 800;
-  color: var(--primary-emerald);
+  color: var(--accent-gold);
   transition: all 0.2s ease;
 }
 
-.verseNumber {
-  /* Unrotate number text by wrapping? Actually keep clean octagon/circle if text rotates, or use clip-path! */
-  transform: none;
-  border-radius: 50%;
-  box-shadow: inset 0 0 0 2px rgba(200, 147, 46, 0.22);
+.verseStarSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.verseNumText {
+  position: relative;
+  z-index: 1;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: var(--primary-emerald);
+  font-variant-numeric: tabular-nums;
 }
 
 .bookmarkBtn {
@@ -318,10 +322,12 @@
 }
 
 .activeVerseRow .verseNumber {
-  background: linear-gradient(135deg, var(--primary-emerald), var(--accent-gold));
-  color: #ffffff;
-  border-color: transparent;
-  box-shadow: 0 4px 12px rgba(13, 92, 75, 0.25);
+  color: var(--primary-emerald);
+  transform: scale(1.06);
+}
+
+.activeVerseRow .verseStarSvg {
+  fill: var(--primary-light);
 }
 
 .verseContent {
@@ -390,6 +396,35 @@
   flex-direction: column;
 }
 
+.playerInfoRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.waveform {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 14px;
+}
+
+.waveform span {
+  width: 2.5px;
+  border-radius: 99px;
+  background: #FDE68A;
+  animation: quranWave 0.85s ease-in-out infinite;
+}
+
+.waveform span:nth-child(2) { animation-delay: 0.15s; }
+.waveform span:nth-child(3) { animation-delay: 0.3s; }
+.waveform span:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes quranWave {
+  0%, 100% { height: 4px; }
+  50% { height: 14px; }
+}
+
 .reciterName {
   font-size: 0.95rem;
   font-weight: 800;
@@ -443,9 +478,9 @@
   transform: scale(1.06);
 }
 
-@media (max-width: 768px) {
+@media (max-width: 900px) {
   .container {
-    padding-bottom: 124px;
+    padding-bottom: 136px;
   }
 
   .header {
@@ -468,9 +503,9 @@
   }
 
   .audioPlayer {
-    bottom: calc(82px + env(safe-area-inset-bottom));
-    left: 12px;
-    right: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    left: 10px;
+    right: 10px;
     transform: none;
     width: auto;
     max-width: none;

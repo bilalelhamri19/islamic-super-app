@@ -101,23 +101,73 @@
   color: var(--text-charcoal);
 }
 
-.zikrSelect {
+.zikrChips {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.zikrChip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
   width: 100%;
-  padding: 12px;
+  padding: 10px 14px;
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-light);
   background: var(--secondary-ivory);
-  font-family: inherit;
-  font-size: 0.95rem;
-  font-weight: 700;
   color: var(--text-charcoal);
+  text-align: start;
+  font-family: inherit;
   cursor: pointer;
-  outline: none;
-  transition: all 0.2s;
+  transition: all 0.2s ease;
 }
 
-.zikrSelect:focus {
-  border-color: var(--primary-emerald);
+.zikrChip:hover {
+  border-color: rgba(200, 147, 46, 0.45);
+  background: var(--primary-light);
+}
+
+.zikrChipActive {
+  background: linear-gradient(135deg, #07382D 0%, #0D5C4B 100%);
+  color: #ffffff;
+  border-color: rgba(253, 230, 138, 0.45);
+  box-shadow: 0 6px 16px rgba(13, 92, 75, 0.22);
+}
+
+.zikrChipActive:hover {
+  background: linear-gradient(135deg, #07382D 0%, #0D5C4B 100%);
+}
+
+.zikrChipText {
+  font-family: var(--font-arabic);
+  font-size: 1.08rem;
+  font-weight: 700;
+}
+
+.zikrChipTarget {
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: rgba(200, 147, 46, 0.16);
+  color: var(--accent-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+.zikrChipActive .zikrChipTarget {
+  background: rgba(253, 230, 138, 0.22);
+  color: #FDE68A;
+}
+
+.activeZikrBanner {
+  font-family: var(--font-arabic);
+  font-size: 1.65rem;
+  font-weight: 700;
+  color: var(--primary-emerald);
+  margin-bottom: var(--spacing-4);
+  text-align: center;
 }
 
 .targetInfo {

@@ -257,8 +257,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 12px;
   width: 100%;
-  padding: 15px 18px;
+  padding: 14px 16px;
   background: var(--secondary-ivory);
   border: 2px solid var(--border-light);
   border-radius: var(--radius-lg);
@@ -269,6 +270,33 @@
   cursor: pointer;
   transition: all 0.2s;
   font-family: inherit;
+}
+
+.optionLeft {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.optionKey {
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  color: var(--primary-emerald);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.optionSelected .optionKey {
+  background: var(--primary-emerald);
+  color: #ffffff;
+  border-color: var(--primary-emerald);
 }
 
 .optionBtn:hover:not(:disabled) {

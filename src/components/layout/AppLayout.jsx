@@ -54,76 +54,53 @@ export function AppLayout() {
   const hijriDate = getHijriDate(i18n.language);
 
   const navItems = [
-    { name: t('app.home'), path: '/', icon: <Home size={20} /> },
-    { name: t('app.quran'), path: '/quran', icon: <BookOpen size={20} /> },
-    { name: t('app.adhkar'), path: '/adhkar', icon: <Sun size={20} /> },
-    { name: t('app.qibla'), path: '/qibla', icon: <Compass size={20} /> },
-    { name: t('app.names'), path: '/names', icon: <ScrollText size={20} /> },
-    { name: t('app.tasbeeh'), path: '/tasbeeh', icon: <Heart size={20} /> },
-    { name: t('app.learning'), path: '/game', icon: <Trophy size={20} /> },
+    { name: t('app.home'), path: '/', icon: <Home size={18} /> },
+    { name: t('app.quran'), path: '/quran', icon: <BookOpen size={18} /> },
+    { name: t('app.adhkar'), path: '/adhkar', icon: <Sun size={18} /> },
+    { name: t('app.qibla'), path: '/qibla', icon: <Compass size={18} /> },
+    { name: t('app.names'), path: '/names', icon: <ScrollText size={18} /> },
+    { name: t('app.tasbeeh'), path: '/tasbeeh', icon: <Heart size={18} /> },
+    { name: t('app.learning'), path: '/game', icon: <Trophy size={18} /> },
   ];
 
   return (
     <div className={styles.layout}>
-      {/* Sidebar Navigation */}
-      <aside className={styles.sidebar}>
-        <div className={styles.logoContainer}>
-          <div className={styles.logo}>
-            <img src="/logo.png" className={styles.logoImage} alt="Logo" />
-            <div>
+      {/* Sticky Top Glass Navbar */}
+      <header className={styles.navbar}>
+        <div className={styles.navInner}>
+          <NavLink to="/" className={styles.brand}>
+            <img src="/logo.png" className={styles.logoImage} alt={t('app.name')} />
+            <div className={styles.brandText}>
               <h1 className={styles.logoText}>{t('app.name')}</h1>
-              <span className={styles.logoTagline}>
-                {i18n.language.startsWith('ar') ? 'رفيقك اليومي للعبادة' : 'Daily Islamic Sanctuary'}
-              </span>
+              {hijriDate && (
+                <span className={styles.hijriSub}>
+                  <Calendar size={11} />
+                  {hijriDate}
+                </span>
+              )}
             </div>
-          </div>
-        </div>
+          </NavLink>
 
-        <nav className={styles.nav}>
-          {navItems.map((item) => (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === '/'}
-              className={({ isActive }) =>
-                isActive ? `${styles.navItem} ${styles.active}` : styles.navItem
-              }
-            >
-              <div className={styles.icon}>{item.icon}</div>
-              <span className={styles.navText}>{item.name}</span>
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className={styles.sidebarFooter}>
-          <div className={styles.dhikrSnippet}>
-            <span className={styles.dhikrOrnament}>۞</span>
-            <p className={styles.dhikrQuote}>«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ»</p>
-          </div>
-        </div>
-      </aside>
-
-      {/* Main Content Area */}
-      <main className={styles.mainContent}>
-        <header className={styles.header}>
-          <div className={styles.headerBrand}>
-            <img src="/logo.png" className={styles.mobileLogo} alt={t('app.name')} />
-            <div className={styles.welcome}>
-              <p className="text-small">{t('app.greeting')}</p>
-              <h2 className="heading-md">{t('app.name')}</h2>
-            </div>
-          </div>
+          <nav className={styles.desktopNav} aria-label="Main navigation">
+            {navItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                end={item.path === '/'}
+                className={({ isActive }) =>
+                  isActive ? `${styles.navPill} ${styles.navPillActive}` : styles.navPill
+                }
+              >
+                <span className={styles.navPillIcon}>{item.icon}</span>
+                <span>{item.name}</span>
+              </NavLink>
+            ))}
+          </nav>
 
           <div className={styles.actions}>
-            {hijriDate && (
-              <div className={styles.hijriPill}>
-                <Calendar size={14} />
-                <span>{hijriDate}</span>
-              </div>
-            )}
             {permission !== 'granted' && permission !== 'unsupported' && (
               <button
-                className={styles.themeToggle}
+                className={styles.iconAction}
                 onClick={requestPermission}
                 title={t('app.enable_adhan_notifications')}
                 style={{ color: 'var(--accent-gold)' }}
@@ -133,47 +110,51 @@ export function AppLayout() {
             )}
             {permission === 'granted' && (
               <button
-                className={styles.themeToggle}
+                className={`${styles.iconAction} ${styles.iconActionActive}`}
                 title={t('app.adhan_notifications_enabled')}
-                style={{ color: 'var(--primary-emerald)', cursor: 'default' }}
+                style={{ cursor: 'default' }}
               >
                 <Bell size={18} />
               </button>
             )}
             <button
-              className={styles.themeToggle}
+              className={styles.iconAction}
               onClick={toggleLanguage}
               title={i18n.language.startsWith('ar') ? 'English' : 'العربية'}
             >
               <Languages size={18} />
             </button>
             <button
-              className={styles.themeToggle}
+              className={styles.iconAction}
               onClick={() => setIsDarkMode(!isDarkMode)}
               title={isDarkMode ? t('app.light_mode') : t('app.dark_mode')}
             >
               {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
           </div>
-        </header>
+        </div>
+      </header>
+
+      {/* Main Content Area */}
+      <main className={styles.mainContent}>
         <div className={styles.pageContent}>
           <Outlet />
         </div>
       </main>
 
-      {/* Mobile Bottom Nav */}
-      <nav className={styles.mobileNav}>
+      {/* Mobile Floating Glass Dock */}
+      <nav className={styles.mobileDock} aria-label="Mobile navigation">
         {navItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
             end={item.path === '/'}
             className={({ isActive }) =>
-              isActive ? `${styles.mobileNavItem} ${styles.active}` : styles.mobileNavItem
+              isActive ? `${styles.mobileDockItem} ${styles.mobileDockActive}` : styles.mobileDockItem
             }
           >
-            <div className={styles.icon}>{item.icon}</div>
-            <span className={styles.mobileNavText}>{item.name}</span>
+            <span className={styles.mobileDockIcon}>{item.icon}</span>
+            <span className={styles.mobileDockText}>{item.name}</span>
           </NavLink>
         ))}
       </nav>

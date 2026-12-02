@@ -246,7 +246,10 @@ export default function Game() {
                     onClick={() => handleSelectOption(idx)}
                     disabled={submitted}
                   >
-                    <span>{option}</span>
+                    <span className={styles.optionLeft}>
+                      <span className={styles.optionKey}>{['أ', 'ب', 'ج', 'د'][idx]}</span>
+                      <span>{option}</span>
+                    </span>
                     {suffixIcon}
                   </button>
                 );

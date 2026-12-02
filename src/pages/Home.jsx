@@ -17,7 +17,9 @@ import {
   Flame,
   Star,
   Trophy,
-  Clock
+  Clock,
+  Heart,
+  ArrowUpLeft
 } from 'lucide-react';
 import { usePrayerContext } from '../context/prayerContext';
 import { RECITERS } from '../lib/reciters';
@@ -135,6 +137,9 @@ export default function Home() {
   const today = new Date().toDateString();
   const countRead = stats.dailyRead && stats.dailyRead.date === today ? stats.dailyRead.count : 0;
   const challengePercent = Math.min(100, Math.round((countRead / challengeTarget) * 100));
+  const ringRadius = 36;
+  const ringCircumference = 2 * Math.PI * ringRadius;
+  const ringOffset = ringCircumference - (challengePercent / 100) * ringCircumference;
 
   let hijriDisplay = '';
   try {
@@ -149,48 +154,54 @@ export default function Home() {
   return (
     <div className={styles.container}>
 
-      {/* Hero Section with Mihrab Arch Silhouette */}
+      {/* Split Sanctuary Hero */}
       <section className={styles.hero}>
-        <svg className={styles.mihrabBg} viewBox="0 0 200 220" fill="none" aria-hidden="true">
+        <svg className={styles.mihrabBg} viewBox="0 0 220 240" fill="none" aria-hidden="true">
           <path
-            d="M20 220V105C20 55 55 18 100 6C145 18 180 55 180 105V220"
+            d="M20 240V114C20 58 60 18 110 6C160 18 200 58 200 114V240"
             stroke="rgba(253, 230, 138, 0.16)"
             strokeWidth="2"
           />
           <path
-            d="M36 220V110C36 68 64 36 100 25C136 36 164 68 164 110V220"
+            d="M40 240V118C40 72 72 38 110 26C148 38 180 72 180 118V240"
             stroke="rgba(255, 255, 255, 0.1)"
             strokeWidth="1.5"
-            strokeDasharray="4 4"
+            strokeDasharray="5 5"
           />
         </svg>
 
-        <div className={styles.prayerHero}>
-          <div className={styles.heroTopRow}>
-            <span className={styles.heroPill}>
-              <Clock size={14} />
-              {t('home.next_prayer')}
-            </span>
-            {hijriDisplay && <span className={styles.heroDatePill}>{hijriDisplay}</span>}
+        <div className={styles.heroGrid}>
+          <div className={styles.heroMain}>
+            <div className={styles.heroTopRow}>
+              <span className={styles.heroPill}>
+                <Clock size={14} />
+                {t('home.next_prayer')}
+              </span>
+              {hijriDisplay && <span className={styles.heroDatePill}>{hijriDisplay}</span>}
+            </div>
+
+            <div className={styles.currentPrayer}>
+              <p className={styles.heroGreeting}>{t('app.greeting')} {t('app.name')}</p>
+              <h2 className={styles.prayerTitle}>
+                {isLoading ? t('home.loading_prayers') : (t(`home.prayers.${nextPrayer}`) || '...')}
+              </h2>
+              <span className={styles.prayerTimer}>
+                {isLoading ? t('home.fetching_location') : t('home.remaining', { time: timeLeft })}
+              </span>
+            </div>
           </div>
 
-          <div className={styles.currentPrayer}>
-            <h2 className={styles.prayerTitle}>
-              {isLoading ? t('home.loading_prayers') : (t(`home.prayers.${nextPrayer}`) || '...')}
-            </h2>
-            <span className={styles.prayerTimer}>
-              {isLoading ? t('home.fetching_location') : t('home.remaining', { time: timeLeft })}
-            </span>
-          </div>
-
-          <div className={styles.prayerList}>
+          <div className={styles.prayerDeck}>
             {['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(p => {
               const Icon = PRAYER_ICONS[p];
+              const isNext = p === nextPrayer;
               return (
-                <div key={p} className={`${styles.prayerItem} ${p === nextPrayer ? styles.activePrayer : ''}`}>
-                  <Icon size={16} className={styles.pIcon} />
-                  <span className={styles.pName}>{t(`home.prayers.${p}`)}</span>
-                  {prayers && <span className={styles.pTime}>{prayers[p]}</span>}
+                <div key={p} className={`${styles.prayerItem} ${isNext ? styles.activePrayer : ''}`}>
+                  <div className={styles.prayerItemStart}>
+                    <span className={styles.prayerItemIcon}><Icon size={17} /></span>
+                    <span className={styles.pName}>{t(`home.prayers.${p}`)}</span>
+                  </div>
+                  <span className={styles.pTime}>{prayers ? prayers[p] : '--:--'}</span>
                 </div>
               );
             })}
@@ -198,23 +209,58 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Compact Local Progress Strip */}
+      {/* Progress Metrics Strip */}
       <div className={styles.metricsRibbon}>
         <button type="button" className={styles.metricPill} onClick={() => navigate('/game')}>
-          <span className={`${styles.metricIcon} ${styles.metricEmerald}`}><Trophy size={16} /></span>
+          <span className={`${styles.metricIcon} ${styles.metricEmerald}`}><Trophy size={17} /></span>
           <span className={styles.metricText}>{t('app.level')} {stats.level}</span>
         </button>
         <button type="button" className={styles.metricPill} onClick={() => navigate('/game')}>
-          <span className={`${styles.metricIcon} ${styles.metricGold}`}><Star size={16} /></span>
+          <span className={`${styles.metricIcon} ${styles.metricGold}`}><Star size={17} /></span>
           <span className={styles.metricText}>{t('learning.points', { count: stats.points.toLocaleString() })}</span>
         </button>
         <button type="button" className={styles.metricPill} onClick={() => navigate('/game')}>
-          <span className={`${styles.metricIcon} ${styles.metricFlame}`}><Flame size={16} /></span>
+          <span className={`${styles.metricIcon} ${styles.metricFlame}`}><Flame size={17} /></span>
           <span className={styles.metricText}>{t('learning.streak', { count: stats.streak })}</span>
         </button>
       </div>
 
-      {/* Grid Layout */}
+      {/* Quick Access 4-Tile Bento Bar */}
+      <div className={styles.quickAccessGrid}>
+        <Card interactive className={styles.quickTile} onClick={() => navigate('/quran')}>
+          <div className={`${styles.quickTileIcon} ${styles.tileEmerald}`}><BookOpen size={22} /></div>
+          <div className={styles.quickTileMeta}>
+            <span className={styles.quickTileTitle}>{t('app.quran')}</span>
+            <ArrowUpLeft size={15} className={styles.tileArrow} />
+          </div>
+        </Card>
+
+        <Card interactive className={styles.quickTile} onClick={() => navigate('/adhkar')}>
+          <div className={`${styles.quickTileIcon} ${styles.tileGold}`}><Sun size={22} /></div>
+          <div className={styles.quickTileMeta}>
+            <span className={styles.quickTileTitle}>{t('app.adhkar')}</span>
+            <ArrowUpLeft size={15} className={styles.tileArrow} />
+          </div>
+        </Card>
+
+        <Card interactive className={styles.quickTile} onClick={() => navigate('/qibla')}>
+          <div className={`${styles.quickTileIcon} ${styles.tileBlue}`}><Navigation size={22} /></div>
+          <div className={styles.quickTileMeta}>
+            <span className={styles.quickTileTitle}>{t('app.qibla')}</span>
+            <ArrowUpLeft size={15} className={styles.tileArrow} />
+          </div>
+        </Card>
+
+        <Card interactive className={styles.quickTile} onClick={() => navigate('/tasbeeh')}>
+          <div className={`${styles.quickTileIcon} ${styles.tileRose}`}><Heart size={22} /></div>
+          <div className={styles.quickTileMeta}>
+            <span className={styles.quickTileTitle}>{t('app.tasbeeh')}</span>
+            <ArrowUpLeft size={15} className={styles.tileArrow} />
+          </div>
+        </Card>
+      </div>
+
+      {/* Bento Dashboard Grid */}
       <div className={styles.dashboardGrid}>
 
         {/* Daily Verse */}
@@ -232,7 +278,7 @@ export default function Home() {
           </div>
         </Card>
 
-        {/* Daily Challenge */}
+        {/* Daily Challenge with SVG Ring */}
         <Card className={styles.challengeCard}>
           <div className={styles.flexBetween}>
             <div>
@@ -240,10 +286,19 @@ export default function Home() {
               <h4 className={styles.challengeTitle}>{t('home.read_ayahs', { count: challengeTarget })}</h4>
               <p className={styles.challengeSub}>{t('home.progress_of', { read: countRead, target: challengeTarget })}</p>
             </div>
-            <div className={styles.challengeCircleWrap}>
-              <div className={styles.challengeCircle} style={{ background: `conic-gradient(var(--accent-gold) ${challengePercent}%, var(--secondary-sand) 0)` }}>
-                <div className={styles.circleInner}>{challengePercent}%</div>
-              </div>
+            <div className={styles.svgRingWrap}>
+              <svg viewBox="0 0 88 88" className={styles.svgRing}>
+                <circle className={styles.svgRingBg} cx="44" cy="44" r={ringRadius} />
+                <circle
+                  className={styles.svgRingValue}
+                  cx="44"
+                  cy="44"
+                  r={ringRadius}
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringOffset}
+                />
+              </svg>
+              <span className={styles.svgRingText}>{challengePercent}%</span>
             </div>
           </div>
           <Button variant="secondary" className={styles.fullBtn} onClick={() => navigate('/quran')}>
@@ -263,57 +318,47 @@ export default function Home() {
           </div>
         </Card>
 
-        {/* Shortcuts */}
-        <div className={styles.quickActionsContainer}>
-          <Card interactive className={styles.actionCard} onClick={() => navigate('/adhkar')}>
-            <div className={styles.actionIconWrap}><Sun size={24} /></div>
-            <div className={styles.actionText}>
-              <span className={styles.actionTitle}>{t('home.daily_adhkar')}</span>
-              <span className={styles.actionSub}>{t('home.daily_adhkar_sub')}</span>
+        {/* Resume & Audio Stack */}
+        <div className={styles.resumeColumn}>
+          <Card interactive className={styles.continueCard} onClick={() => navigate('/quran')}>
+            <div className={styles.continueContent}>
+              <div className={styles.iconWrapperPrimary}>
+                <BookOpen size={22} />
+              </div>
+              <div>
+                <h4 className={styles.continueTitle}>{t('home.surah')} {lastRead.surahName}</h4>
+                <p className={styles.continueSub}>{t('home.verse')} {lastRead.ayahNumber}</p>
+              </div>
             </div>
+            <button className={styles.resumeBtn} onClick={(e) => { e.stopPropagation(); navigate('/quran'); }}>
+              {t('home.resume')}
+            </button>
           </Card>
 
-          <Card interactive className={styles.actionCard} onClick={() => navigate('/qibla')}>
-            <div className={`${styles.actionIconWrap} ${styles.actionIconGold}`}><Navigation size={24} /></div>
-            <div className={styles.actionText}>
-              <span className={styles.actionTitle}>{t('home.qibla_finder')}</span>
-              <span className={styles.actionSub}>{t('home.qibla_finder_sub')}</span>
+          <Card interactive className={styles.continueCard} onClick={() => setIsPlaying(!isPlaying)}>
+            <div className={styles.continueContent}>
+              <div className={`${styles.iconWrapperSecondary} ${isPlaying ? styles.playingIconWrap : ''}`}>
+                {isPlaying ? <Pause size={22} /> : <Play size={22} />}
+              </div>
+              <div>
+                <h4 className={styles.continueTitle}>{t('home.recitation_title')}</h4>
+                <p className={styles.continueSub}>
+                  {isPlaying ? t('home.now_reciting') : (RECITERS.find(r => r.id === activeReciter)?.name || RECITERS[0].name)}
+                </p>
+              </div>
+            </div>
+            <div className={styles.playActionGroup}>
+              {isPlaying && (
+                <div className={styles.waveform} aria-hidden="true">
+                  <span /><span /><span /><span />
+                </div>
+              )}
+              <button className={styles.playBtn} onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}>
+                {isPlaying ? t('home.pause') : t('home.play')}
+              </button>
             </div>
           </Card>
         </div>
-
-        {/* Resume Actions */}
-        <Card interactive className={styles.continueCard} onClick={() => navigate('/quran')}>
-          <div className={styles.continueContent}>
-            <div className={styles.iconWrapperPrimary}>
-              <BookOpen size={22} />
-            </div>
-            <div>
-              <h4 className={styles.continueTitle}>{t('home.surah')} {lastRead.surahName}</h4>
-              <p className={styles.continueSub}>{t('home.verse')} {lastRead.ayahNumber}</p>
-            </div>
-          </div>
-          <button className={styles.resumeBtn} onClick={(e) => { e.stopPropagation(); navigate('/quran'); }}>
-            {t('home.resume')}
-          </button>
-        </Card>
-
-        <Card interactive className={styles.continueCard} onClick={() => setIsPlaying(!isPlaying)}>
-          <div className={styles.continueContent}>
-            <div className={`${styles.iconWrapperSecondary} ${isPlaying ? 'animate-pulse' : ''}`}>
-              {isPlaying ? <Pause size={22} /> : <Play size={22} />}
-            </div>
-            <div>
-              <h4 className={styles.continueTitle}>{t('home.recitation_title')}</h4>
-              <p className={styles.continueSub}>
-                {isPlaying ? t('home.now_reciting') : (RECITERS.find(r => r.id === activeReciter)?.name || RECITERS[0].name)}
-              </p>
-            </div>
-          </div>
-          <button className={styles.playBtn} onClick={(e) => { e.stopPropagation(); setIsPlaying(!isPlaying); }}>
-            {isPlaying ? t('home.pause') : t('home.play')}
-          </button>
-        </Card>
 
       </div>
     </div>

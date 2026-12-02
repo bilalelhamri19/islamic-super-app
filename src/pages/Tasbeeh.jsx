@@ -29,6 +29,9 @@ export default function Tasbeeh() {
   const activeZikr = ZIKR_LIST[activeZikrIdx];
   const progressPercent = Math.min(100, (count / activeZikr.target) * 100);
   const isCompleted = count >= activeZikr.target;
+  const radius = 45;
+  const circumference = 2 * Math.PI * radius;
+  const dashOffset = circumference - (progressPercent / 100) * circumference;
 
   const handleTap = () => {
     if (isCompleted) return;
@@ -59,8 +62,8 @@ export default function Tasbeeh() {
     setCount(0);
   };
 
-  const changeZikr = (e) => {
-    setActiveZikrIdx(parseInt(e.target.value, 10));
+  const selectZikr = (idx) => {
+    setActiveZikrIdx(idx);
     setCount(0);
   };
 
@@ -83,14 +86,20 @@ export default function Tasbeeh() {
       <div className={styles.mainLayout}>
         <div className={styles.controlPanel}>
           <Card className={styles.selectorCard}>
-            <label className={styles.selectorLabel}>{t('tasbeeh.select_dhikr')}</label>
-            <select className={styles.zikrSelect} value={activeZikrIdx} onChange={changeZikr}>
+            <span className={styles.selectorLabel}>{t('tasbeeh.select_dhikr')}</span>
+            <div className={styles.zikrChips}>
               {ZIKR_LIST.map((zikr, idx) => (
-                <option key={zikr.id} value={idx}>
-                  {zikr.text} ({t('tasbeeh.option_target', { count: zikr.target })})
-                </option>
+                <button
+                  key={zikr.id}
+                  type="button"
+                  onClick={() => selectZikr(idx)}
+                  className={`${styles.zikrChip} ${idx === activeZikrIdx ? styles.zikrChipActive : ''}`}
+                >
+                  <span className={styles.zikrChipText}>{zikr.text}</span>
+                  <span className={styles.zikrChipTarget}>{zikr.target}</span>
+                </button>
               ))}
-            </select>
+            </div>
 
             <div className={styles.targetInfo}>
               <Target size={16} />
@@ -105,21 +114,21 @@ export default function Tasbeeh() {
         </div>
 
         <div className={styles.counterSection}>
+          <p className={styles.activeZikrBanner}>{activeZikr.text}</p>
           <div className={styles.counterCircleWrap}>
-            {/* SVG Circle Progress */}
             <svg className={styles.progressSvg} viewBox="0 0 100 100">
               <circle
                 className={styles.progressBg}
-                cx="50" cy="50" r="45"
+                cx="50" cy="50" r={radius}
               />
               <circle
                 className={`${styles.progressValue} ${isCompleted ? styles.progressCompleted : ''}`}
-                cx="50" cy="50" r="45"
-                strokeDasharray={`${progressPercent * 2.83} 283`}
+                cx="50" cy="50" r={radius}
+                strokeDasharray={circumference}
+                strokeDashoffset={dashOffset}
               />
             </svg>
 
-            {/* Tap Area */}
             <button
               className={`${styles.tapArea} ${isCompleted ? styles.tapAreaDone : ''}`}
               onClick={handleTap}
@@ -134,16 +143,13 @@ export default function Tasbeeh() {
 
           <div className={styles.counterActions}>
             <button className={styles.resetBtn} onClick={handleReset}>
-              <RotateCcw size={20} />
+              <RotateCcw size={18} />
               {t('tasbeeh.reset')}
             </button>
             {isCompleted && (
               <button
                 className={styles.nextBtn}
-                onClick={() => {
-                  setActiveZikrIdx((prev) => (prev + 1) % ZIKR_LIST.length);
-                  setCount(0);
-                }}
+                onClick={() => selectZikr((activeZikrIdx + 1) % ZIKR_LIST.length)}
               >
                 {t('tasbeeh.next_dhikr')}
               </button>

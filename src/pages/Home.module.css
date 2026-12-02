@@ -4,33 +4,33 @@
   gap: var(--spacing-5);
 }
 
-/* ── Hero & Prayers ── */
+/* ── Split Sanctuary Hero ── */
 .hero {
-  background: linear-gradient(135deg, #052820 0%, #0A4639 48%, #116653 100%);
+  background: linear-gradient(135deg, #04221B 0%, #093E33 48%, #0F5C4B 100%);
   border-radius: var(--radius-2xl);
   padding: var(--spacing-6);
   color: #ffffff;
-  box-shadow: 0 22px 48px rgba(5, 40, 32, 0.28);
+  box-shadow: 0 24px 52px rgba(4, 34, 27, 0.28);
   position: relative;
   overflow: hidden;
-  border: 1px solid rgba(253, 230, 138, 0.18);
+  border: 1px solid rgba(253, 230, 138, 0.2);
 }
 
 .hero::before {
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('data:image/svg+xml;utf8,<svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg"><path d="M28 4L32 24L52 28L32 32L28 52L24 32L4 28L24 24Z" fill="rgba(255,255,255,0.035)"/></svg>');
+  background-image: url('data:image/svg+xml;utf8,<svg width="56" height="56" viewBox="0 0 56 56" xmlns="http://www.w3.org/2000/svg"><path d="M28 4L32 24L52 28L32 32L28 52L24 32L4 28L24 24Z" fill="rgba(255,255,255,0.03)"/></svg>');
   pointer-events: none;
 }
 
 .hero::after {
   content: '';
   position: absolute;
-  top: -80px;
-  inset-inline-end: -80px;
-  width: 280px;
-  height: 280px;
+  top: -90px;
+  inset-inline-end: -70px;
+  width: 300px;
+  height: 300px;
   border-radius: 50%;
   background: radial-gradient(circle, rgba(200, 147, 46, 0.32) 0%, transparent 70%);
   pointer-events: none;
@@ -38,26 +38,38 @@
 
 .mihrabBg {
   position: absolute;
-  left: 50%;
-  bottom: -20px;
-  transform: translateX(-50%);
+  inset-inline-start: 18%;
+  bottom: -24px;
   width: 260px;
   height: 260px;
   pointer-events: none;
-  opacity: 0.7;
+  opacity: 0.75;
 }
 
-.prayerHero {
-  display: flex;
-  flex-direction: column;
+.heroGrid {
+  display: grid;
+  grid-template-columns: 1fr;
   gap: var(--spacing-5);
   position: relative;
   z-index: 1;
 }
 
+@media (min-width: 860px) {
+  .heroGrid {
+    grid-template-columns: 1.15fr 1fr;
+    align-items: center;
+    gap: var(--spacing-6);
+  }
+}
+
+.heroMain {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-4);
+}
+
 .heroTopRow {
   display: flex;
-  justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
   gap: 8px;
@@ -77,103 +89,106 @@
 
 .heroPill {
   background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   color: #ffffff;
 }
 
 .heroDatePill {
   background: rgba(253, 230, 138, 0.14);
-  border: 1px solid rgba(253, 230, 138, 0.25);
+  border: 1px solid rgba(253, 230, 138, 0.28);
   color: #FDE68A;
 }
 
 .currentPrayer {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
+  align-items: flex-start;
   gap: 8px;
-  padding: 4px 0;
+}
+
+.heroGreeting {
+  font-size: 0.9rem;
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 600;
 }
 
 .prayerTitle {
-  font-size: 3.35rem;
+  font-size: 3.4rem;
   font-weight: 900;
   letter-spacing: -0.02em;
   margin: 0;
   text-shadow: 0 6px 20px rgba(0, 0, 0, 0.25);
-  line-height: 1.12;
+  line-height: 1.1;
 }
 
 .prayerTimer {
+  display: inline-flex;
   font-size: 0.96rem;
   font-weight: 800;
   color: #FDE68A;
   background: rgba(0, 0, 0, 0.28);
-  border: 1px solid rgba(253, 230, 138, 0.3);
+  border: 1px solid rgba(253, 230, 138, 0.34);
   padding: 7px 20px;
   border-radius: var(--radius-full);
   font-variant-numeric: tabular-nums;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
 }
 
-.prayerList {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  background: rgba(255, 255, 255, 0.09);
-  padding: 8px;
-  border-radius: var(--radius-xl);
-  backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.16);
+/* ── Glass Prayer Deck ── */
+.prayerDeck {
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  background: rgba(255, 255, 255, 0.09);
+  padding: 12px;
+  border-radius: var(--radius-xl);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .prayerItem {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 3px;
-  padding: 10px 8px;
+  justify-content: space-between;
+  padding: 10px 14px;
   border-radius: var(--radius-lg);
-  min-width: 0;
   transition: all 0.25s ease;
+  color: rgba(255, 255, 255, 0.9);
 }
 
-.pIcon {
-  opacity: 0.78;
+.prayerItemStart {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.prayerItemIcon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
 }
 
 .activePrayer {
-  background: linear-gradient(180deg, #FFFFFF 0%, #F7F4EC 100%);
+  background: linear-gradient(135deg, #FFFFFF 0%, #F7F4EC 100%);
   color: #0D5C4B;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(253, 230, 138, 0.5);
-  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22), 0 0 0 1px rgba(253, 230, 138, 0.55);
+  transform: scale(1.015);
 }
 
-.activePrayer .pIcon {
+.activePrayer .prayerItemIcon {
   color: #C8932E;
   opacity: 1;
 }
 
 .pName {
-  font-size: 0.84rem;
+  font-size: 0.9rem;
   font-weight: 800;
 }
 
-.activePrayer .pName {
-  color: #0D5C4B;
-}
-
 .pTime {
-  font-size: 0.78rem;
-  opacity: 0.92;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 800;
   font-variant-numeric: tabular-nums;
-}
-
-.activePrayer .pTime {
-  color: #394B45;
 }
 
 /* ── Metrics Ribbon ── */
@@ -202,12 +217,12 @@
 .metricPill:hover {
   transform: translateY(-2px);
   box-shadow: var(--shadow-md);
-  border-color: rgba(200, 147, 46, 0.35);
+  border-color: rgba(200, 147, 46, 0.4);
 }
 
 .metricIcon {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -236,6 +251,75 @@
   text-overflow: ellipsis;
 }
 
+/* ── Quick Access 4-Tile Bento Bar ── */
+.quickAccessGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--spacing-3);
+}
+
+.quickTile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--spacing-4);
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+}
+
+.quickTileIcon {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tileEmerald {
+  background: var(--primary-light);
+  color: var(--primary-emerald);
+}
+
+.tileGold {
+  background: var(--accent-gold-soft);
+  color: var(--accent-gold);
+}
+
+.tileBlue {
+  background: var(--accent-blue-soft);
+  color: #3B82F6;
+}
+
+.tileRose {
+  background: var(--accent-rust-soft);
+  color: #EF4444;
+}
+
+.quickTileMeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.quickTileTitle {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: var(--text-charcoal);
+}
+
+.tileArrow {
+  color: var(--text-gray);
+  transition: transform 0.2s ease;
+}
+
+.quickTile:hover .tileArrow {
+  color: var(--primary-emerald);
+  transform: translate(-2px, -2px);
+}
+
 /* ── Grid Layout ── */
 .dashboardGrid {
   display: grid;
@@ -260,8 +344,8 @@
 
 .ornamentMark {
   color: var(--accent-gold);
-  font-size: 1.05rem;
-  opacity: 0.8;
+  font-size: 1.1rem;
+  opacity: 0.85;
 }
 
 .badgePrimary,
@@ -332,7 +416,7 @@
 
 .arabicQuote {
   font-family: var(--font-arabic);
-  font-size: 1.6rem;
+  font-size: 1.65rem;
   line-height: 1.95;
   color: var(--text-charcoal);
 }
@@ -348,7 +432,7 @@
   border: 1px solid var(--border-light);
 }
 
-/* ── Challenge Card ── */
+/* ── Challenge Card with SVG Ring ── */
 .challengeCard {
   background: var(--white);
   padding: var(--spacing-5);
@@ -382,31 +466,38 @@
   font-weight: 600;
 }
 
-.challengeCircleWrap {
-  width: 82px;
-  height: 82px;
+.svgRingWrap {
+  position: relative;
+  width: 86px;
+  height: 86px;
   flex-shrink: 0;
-}
-
-.challengeCircle {
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 7px;
-  box-shadow: var(--shadow-sm);
 }
 
-.circleInner {
+.svgRing {
   width: 100%;
   height: 100%;
-  background: var(--white);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  transform: rotate(-90deg);
+}
+
+.svgRingBg {
+  fill: none;
+  stroke: var(--secondary-sand);
+  stroke-width: 7;
+}
+
+.svgRingValue {
+  fill: none;
+  stroke: var(--accent-gold);
+  stroke-width: 7;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.5s ease;
+}
+
+.svgRingText {
+  position: absolute;
   font-size: 0.94rem;
   font-weight: 900;
   color: var(--text-charcoal);
@@ -417,66 +508,13 @@
   width: 100%;
 }
 
-/* ── Quick Actions ── */
-.quickActionsContainer {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--spacing-4);
-  grid-column: 1 / -1;
-}
-
-.actionCard {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-4);
-  background: var(--white);
-  padding: var(--spacing-4) var(--spacing-5);
-  border-radius: var(--radius-xl);
-  border: 1px solid var(--border-light);
-  transition: all 0.22s ease;
-  cursor: pointer;
-}
-
-.actionCard:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-md);
-  border-color: rgba(200, 147, 46, 0.45);
-}
-
-.actionIconWrap {
-  width: 50px;
-  height: 50px;
-  background: var(--primary-light);
-  color: var(--primary-emerald);
-  border-radius: 16px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-}
-
-.actionIconGold {
-  background: var(--accent-gold-soft);
-  color: var(--accent-gold);
-}
-
-.actionText {
+/* ── Resume & Audio Stack ── */
+.resumeColumn {
   display: flex;
   flex-direction: column;
+  gap: var(--spacing-4);
 }
 
-.actionTitle {
-  font-size: 1.02rem;
-  font-weight: 800;
-  color: var(--text-charcoal);
-}
-
-.actionSub {
-  font-size: 0.8rem;
-  color: var(--text-gray);
-}
-
-/* ── Resume Actions ── */
 .continueCard {
   display: flex;
   justify-content: space-between;
@@ -488,6 +526,7 @@
   border: 1px solid var(--border-light);
   transition: all 0.22s ease;
   cursor: pointer;
+  flex: 1;
 }
 
 .continueCard:hover {
@@ -499,14 +538,14 @@
 .continueContent {
   display: flex;
   align-items: center;
-  gap: var(--spacing-4);
+  gap: var(--spacing-3);
   min-width: 0;
 }
 
 .iconWrapperPrimary,
 .iconWrapperSecondary {
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
   border-radius: 16px;
   display: flex;
   align-items: center;
@@ -524,16 +563,50 @@
   color: var(--accent-gold);
 }
 
+.playingIconWrap {
+  box-shadow: 0 0 0 4px rgba(200, 147, 46, 0.22);
+}
+
 .continueTitle {
-  font-size: 1.05rem;
+  font-size: 1.02rem;
   font-weight: 800;
   color: var(--text-charcoal);
   margin-bottom: 2px;
 }
 
 .continueSub {
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--text-gray);
+}
+
+.playActionGroup {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.waveform {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 18px;
+}
+
+.waveform span {
+  width: 3px;
+  border-radius: 99px;
+  background: var(--accent-gold);
+  animation: waveBar 0.9s ease-in-out infinite;
+}
+
+.waveform span:nth-child(2) { animation-delay: 0.15s; }
+.waveform span:nth-child(3) { animation-delay: 0.3s; }
+.waveform span:nth-child(4) { animation-delay: 0.45s; }
+
+@keyframes waveBar {
+  0%, 100% { height: 5px; }
+  50% { height: 18px; }
 }
 
 .resumeBtn,
@@ -569,6 +642,36 @@
   box-shadow: 0 8px 18px rgba(13, 92, 75, 0.32);
 }
 
+@media (max-width: 859px) {
+  .currentPrayer {
+    align-items: center;
+    text-align: center;
+  }
+
+  .prayerDeck {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .prayerItem {
+    flex-direction: column;
+    justify-content: center;
+    gap: 3px;
+    padding: 8px 4px;
+  }
+
+  .prayerItemStart {
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .quickAccessGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 560px) {
   .container {
     gap: var(--spacing-4);
@@ -580,16 +683,16 @@
   }
 
   .prayerTitle {
-    font-size: 2.25rem;
+    font-size: 2.3rem;
   }
 
-  .prayerList {
+  .prayerDeck {
     padding: 6px;
     gap: 4px;
   }
 
   .prayerItem {
-    padding: 8px 2px;
+    padding: 7px 2px;
   }
 
   .pName {
@@ -621,16 +724,8 @@
     line-height: 1.85;
   }
 
-  .quickActionsContainer {
-    grid-template-columns: 1fr;
-  }
-
   .continueCard {
     padding: var(--spacing-4);
-  }
-
-  .continueContent {
-    gap: var(--spacing-3);
   }
 
   .continueTitle {
