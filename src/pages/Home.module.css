@@ -99,6 +99,34 @@
   color: #FDE68A;
 }
 
+.heroCitySelectWrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.heroCitySelect {
+  background: transparent;
+  border: none;
+  color: inherit;
+  font: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
+.heroCitySelect option {
+  background: #093E33;
+  color: #ffffff;
+}
+
 .currentPrayer {
   display: flex;
   flex-direction: column;

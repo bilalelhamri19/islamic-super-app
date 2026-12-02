@@ -19,9 +19,12 @@ import {
   Trophy,
   Clock,
   Heart,
-  ArrowUpLeft
+  ArrowUpLeft,
+  MapPin
 } from 'lucide-react';
 import { usePrayerContext } from '../context/prayerContext';
+import { PRESET_CITIES } from '../hooks/usePrayerTimes';
+import { formatHijriDate } from '../lib/hijri';
 import { RECITERS } from '../lib/reciters';
 import { getUserStats, getChallengeTarget, STATS_UPDATED_EVENT } from '../lib/stats';
 import styles from './Home.module.css';
@@ -59,7 +62,7 @@ export default function Home() {
   const { t, i18n } = useTranslation();
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
-  const { prayers, nextPrayer, timeLeft, isLoading } = usePrayerContext();
+  const { prayers, nextPrayer, timeLeft, hijri, cityId, selectCity, isLoading } = usePrayerContext();
 
   const dayOfWeek = new Date().getDay();
   const verse = DAILY_VERSES[dayOfWeek];
@@ -141,15 +144,8 @@ export default function Home() {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference - (challengePercent / 100) * ringCircumference;
 
-  let hijriDisplay = '';
-  try {
-    hijriDisplay = new Intl.DateTimeFormat(
-      i18n.language.startsWith('ar') ? 'ar-SA-u-ca-islamic-umalqura' : 'en-US-u-ca-islamic-umalqura',
-      { day: 'numeric', month: 'long', year: 'numeric' }
-    ).format(new Date());
-  } catch {
-    // Ignore Intl calendar fallback
-  }
+  const hijriDisplay = formatHijriDate(i18n.language, hijri);
+  const isAr = i18n.language.startsWith('ar');
 
   return (
     <div className={styles.container}>
@@ -177,6 +173,21 @@ export default function Home() {
                 <Clock size={14} />
                 {t('home.next_prayer')}
               </span>
+              <label className={styles.heroCitySelectWrap}>
+                <MapPin size={13} />
+                <select
+                  aria-label="City"
+                  value={cityId}
+                  onChange={(e) => selectCity(e.target.value)}
+                  className={styles.heroCitySelect}
+                >
+                  {PRESET_CITIES.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {isAr ? c.nameAr : c.nameEn}
+                    </option>
+                  ))}
+                </select>
+              </label>
               {hijriDisplay && <span className={styles.heroDatePill}>{hijriDisplay}</span>}
             </div>
 

@@ -5,27 +5,13 @@ import { Home, BookOpen, Trophy, Sun, Moon, Heart, ScrollText, Bell, BellOff, Vo
 import styles from './AppLayout.module.css';
 import { usePrayerContext } from '../../context/prayerContext';
 import { useAdhanPlayer } from '../../hooks/useAdhanPlayer';
-
-function getHijriDate(lang) {
-  try {
-    const locale = lang.startsWith('ar')
-      ? 'ar-SA-u-ca-islamic-umalqura'
-      : 'en-US-u-ca-islamic-umalqura';
-    return new Intl.DateTimeFormat(locale, {
-      day: 'numeric',
-      month: 'long',
-      year: 'numeric'
-    }).format(new Date());
-  } catch {
-    return '';
-  }
-}
+import { formatHijriDate } from '../../lib/hijri';
 
 export function AppLayout() {
   const { t, i18n } = useTranslation();
 
-  const { prayers } = usePrayerContext();
-  const { isPlaying, activePrayer, stopAdhan, requestPermission, permission } = useAdhanPlayer(prayers);
+  const { prayers, hijri, timezone } = usePrayerContext();
+  const { isPlaying, activePrayer, stopAdhan, requestPermission, permission } = useAdhanPlayer(prayers, timezone);
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
     return localStorage.getItem('mizan_theme') === 'dark';
@@ -51,7 +37,7 @@ export function AppLayout() {
     i18n.changeLanguage(nextLang);
   };
 
-  const hijriDate = getHijriDate(i18n.language);
+  const hijriDate = formatHijriDate(i18n.language, hijri);
 
   const navItems = [
     { name: t('app.home'), path: '/', icon: <Home size={18} /> },
