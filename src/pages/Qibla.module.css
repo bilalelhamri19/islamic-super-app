@@ -43,6 +43,25 @@
   margin-top: 0.25rem;
 }
 
+.sensorPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(253, 230, 138, 0.25);
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.sensorLive {
+  background: rgba(16, 185, 129, 0.22);
+  border-color: rgba(167, 243, 208, 0.45);
+  color: #A7F3D0;
+}
+
 /* ── Main Layout ── */
 .mainLayout {
   display: grid;
@@ -70,6 +89,15 @@
   box-shadow: var(--shadow-sm);
 }
 
+.topMarker {
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 8px solid transparent;
+  border-top: 12px solid var(--accent-gold);
+  margin-bottom: -8px;
+}
+
 .compassWrapper {
   position: relative;
   width: 268px;
@@ -81,7 +109,14 @@
   align-items: center;
   justify-content: center;
   box-shadow: inset 0 6px 24px rgba(0, 0, 0, 0.08), 0 14px 34px rgba(13, 92, 75, 0.14);
-  transition: all 0.4s ease;
+  transition: border-color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.compassDial {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  transition: transform 0.25s ease-out;
 }
 
 .degreeRing {
@@ -141,8 +176,8 @@
 }
 
 .n { top: 0; left: 50%; color: var(--primary-emerald); }
-.s { bottom: -18px; left: 50%; }
-.e { top: 50%; right: -18px; }
+.s { top: 100%; left: 50%; }
+.e { top: 50%; left: 100%; }
 .w { top: 50%; left: 0; }
 
 /* Needle */
@@ -205,6 +240,45 @@
   animation: slide-up 0.3s ease;
 }
 
+.enableCompassBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: linear-gradient(135deg, var(--primary-emerald) 0%, var(--primary-green) 100%);
+  color: #ffffff;
+  padding: 10px 20px;
+  border-radius: var(--radius-full);
+  font-size: 0.88rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(13, 92, 75, 0.25);
+}
+
+.manualSliderWrap {
+  width: 100%;
+  padding: 12px 14px;
+  background: var(--secondary-ivory);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.manualSliderLabel {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-slate);
+}
+
+.manualSlider {
+  width: 100%;
+  accent-color: var(--primary-emerald);
+  cursor: pointer;
+}
+
 @keyframes slide-up {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
@@ -250,6 +324,42 @@
   border-radius: var(--radius-lg);
   border: 1px solid var(--border-light);
   background: var(--white);
+}
+
+.statusIcon {
+  flex-shrink: 0;
+}
+
+.statusBody {
+  flex: 1;
+  min-width: 0;
+}
+
+.retryBtn {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--radius-full);
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  color: var(--text-charcoal);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.retryBtn:hover {
+  transform: scale(1.06);
+}
+
+.spinning {
+  animation: spinIcon 1s linear infinite;
+}
+
+@keyframes spinIcon {
+  to { transform: rotate(360deg); }
 }
 
 .statusGranted {

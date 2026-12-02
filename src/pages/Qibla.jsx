@@ -1,6 +1,6 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Navigation, MapPin } from 'lucide-react';
+import { Navigation, MapPin, RefreshCw, Compass } from 'lucide-react';
 import styles from './Qibla.module.css';
 
 const CITIES = [
@@ -20,6 +20,10 @@ const CITIES = [
   { name: 'نيويورك', lat: 40.7128, lng: -74.0060 },
 ];
 
+function mod360(deg) {
+  return ((deg % 360) + 360) % 360;
+}
+
 function getQiblaBearing(lat, lng) {
   const phi1 = lat * Math.PI / 180;
   const phi2 = 21.422487 * Math.PI / 180;
@@ -27,7 +31,7 @@ function getQiblaBearing(lat, lng) {
   const y = Math.sin(deltaLambda);
   const x = Math.cos(phi1) * Math.tan(phi2) - Math.sin(phi1) * Math.cos(deltaLambda);
   const qiblaDeg = Math.atan2(y, x) * 180 / Math.PI;
-  return (qiblaDeg + 360) % 360;
+  return mod360(qiblaDeg);
 }
 
 export default function Qibla() {
@@ -35,81 +39,114 @@ export default function Qibla() {
   const hasGeo = typeof navigator !== 'undefined' && 'geolocation' in navigator;
 
   const [heading, setHeading] = useState(0);
-  const [qiblaDirection, setQiblaDirection] = useState(110.1);
-  const [isCalibrating, setIsCalibrating] = useState(hasGeo);
+  const [dialDeg, setDialDeg] = useState(0);
+  const [qiblaDirection, setQiblaDirection] = useState(() =>
+    Math.round(getQiblaBearing(33.5731, -7.5898) * 10) / 10
+  );
   const [locationLabel, setLocationLabel] = useState({ type: 'default' });
   const [selectedCityIdx, setSelectedCityIdx] = useState(0);
   const [gpsStatus, setGpsStatus] = useState(hasGeo ? 'loading' : 'denied');
+  const [hasLiveSensor, setHasLiveSensor] = useState(false);
   const [needsCompassPermission, setNeedsCompassPermission] = useState(() =>
     typeof DeviceOrientationEvent !== 'undefined' &&
     typeof DeviceOrientationEvent.requestPermission === 'function'
   );
-  const [needleDeg, setNeedleDeg] = useState(110.1);
 
-  const qiblaRef = useRef(110.1);
-  const headingRef = useRef(0);
-  const needleRef = useRef(110.1);
+  const dialRef = useRef(0);
 
-  const syncNeedle = (nextQibla, nextHeading) => {
-    const target = ((nextQibla - nextHeading) % 360 + 360) % 360;
-    const prev = needleRef.current;
-    const delta = ((target - prev + 540) % 360) - 180;
-    const next = prev + delta;
-    needleRef.current = next;
-    setNeedleDeg(next);
-  };
+  const updateHeadingSmooth = useCallback((nextHeading) => {
+    const normalized = Math.round(mod360(nextHeading));
+    setHeading(normalized);
+    const targetDial = -normalized;
+    const prev = dialRef.current;
+    const delta = mod360(targetDial - prev + 180) - 180;
+    const nextDial = prev + delta;
+    dialRef.current = nextDial;
+    setDialDeg(nextDial);
+  }, []);
 
-  useEffect(() => {
-    if (!hasGeo) return undefined;
-
+  const requestGps = useCallback(() => {
+    if (!hasGeo) {
+      setGpsStatus('denied');
+      return;
+    }
+    setGpsStatus('loading');
     navigator.geolocation.getCurrentPosition(
       (position) => {
         const { latitude, longitude } = position.coords;
         const bearing = Math.round(getQiblaBearing(latitude, longitude) * 10) / 10;
-        qiblaRef.current = bearing;
         setQiblaDirection(bearing);
-        syncNeedle(bearing, headingRef.current);
         setLocationLabel({
           type: 'coords',
           lat: Math.round(latitude * 100) / 100,
           lng: Math.round(longitude * 100) / 100
         });
         setGpsStatus('granted');
-        setIsCalibrating(false);
       },
       () => {
-        const bearing = Math.round(getQiblaBearing(33.5731, -7.5898) * 10) / 10;
-        qiblaRef.current = bearing;
-        setQiblaDirection(bearing);
-        syncNeedle(bearing, headingRef.current);
-        setLocationLabel({ type: 'default' });
         setGpsStatus('denied');
-        setIsCalibrating(false);
-      }
+      },
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 300000 }
     );
+  }, [hasGeo]);
+
+  useEffect(() => {
+    if (!hasGeo) return undefined;
+    let active = true;
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        if (!active) return;
+        const { latitude, longitude } = position.coords;
+        const bearing = Math.round(getQiblaBearing(latitude, longitude) * 10) / 10;
+        setQiblaDirection(bearing);
+        setLocationLabel({
+          type: 'coords',
+          lat: Math.round(latitude * 100) / 100,
+          lng: Math.round(longitude * 100) / 100
+        });
+        setGpsStatus('granted');
+      },
+      () => {
+        if (!active) return;
+        setGpsStatus('denied');
+      },
+      { enableHighAccuracy: true, timeout: 6000, maximumAge: 300000 }
+    );
+    return () => {
+      active = false;
+    };
   }, [hasGeo]);
 
   useEffect(() => {
     if (needsCompassPermission) return undefined;
 
     const handleOrientation = (e) => {
-      const rawAngle = e.webkitCompassHeading !== undefined
-        ? e.webkitCompassHeading
-        : (360 - (e.alpha || 0));
-      const normalized = ((Math.round(rawAngle) % 360) + 360) % 360;
-      headingRef.current = normalized;
-      setHeading(normalized);
-      syncNeedle(qiblaRef.current, normalized);
+      let compassHeading = null;
+      if (typeof e.webkitCompassHeading === 'number' && !Number.isNaN(e.webkitCompassHeading)) {
+        compassHeading = e.webkitCompassHeading;
+      } else if (e.alpha !== null && e.alpha !== undefined) {
+        compassHeading = 360 - e.alpha;
+      }
+      if (compassHeading === null) return;
+      setHasLiveSensor(true);
+      updateHeadingSmooth(compassHeading);
     };
 
-    const eventName = 'deviceorientationabsolute' in window
-      ? 'deviceorientationabsolute'
-      : 'deviceorientation';
-    window.addEventListener(eventName, handleOrientation, true);
+    const hasAbsolute = 'ondeviceorientationabsolute' in window;
+    if (hasAbsolute) {
+      window.addEventListener('deviceorientationabsolute', handleOrientation, true);
+    } else {
+      window.addEventListener('deviceorientation', handleOrientation, true);
+    }
+
     return () => {
-      window.removeEventListener(eventName, handleOrientation, true);
+      if (hasAbsolute) {
+        window.removeEventListener('deviceorientationabsolute', handleOrientation, true);
+      } else {
+        window.removeEventListener('deviceorientation', handleOrientation, true);
+      }
     };
-  }, [needsCompassPermission]);
+  }, [needsCompassPermission, updateHeadingSmooth]);
 
   const requestCompassPermission = async () => {
     if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
@@ -129,13 +166,11 @@ export default function Qibla() {
     setSelectedCityIdx(idx);
     const city = CITIES[idx];
     const bearing = Math.round(getQiblaBearing(city.lat, city.lng) * 10) / 10;
-    qiblaRef.current = bearing;
     setQiblaDirection(bearing);
-    syncNeedle(bearing, headingRef.current);
     setLocationLabel({ type: 'city', name: city.name });
   };
 
-  const diff = Math.abs(((heading - qiblaDirection + 540) % 360) - 180);
+  const diff = Math.abs(mod360(heading - qiblaDirection + 180) - 180);
   const isAligned = diff <= 5;
 
   const renderedLocation =
@@ -155,6 +190,10 @@ export default function Qibla() {
           <h2 className={styles.pageTitle}>{t('qibla.title')}</h2>
           <p className={styles.pageSub}>{t('qibla.subtitle')}</p>
         </div>
+        <div className={`${styles.sensorPill} ${hasLiveSensor ? styles.sensorLive : ''}`}>
+          <Compass size={15} />
+          <span>{hasLiveSensor ? t('qibla.sensor_active') : t('qibla.sensor_static')}</span>
+        </div>
       </div>
 
       {/* Main Layout */}
@@ -162,44 +201,52 @@ export default function Qibla() {
 
         {/* Compass */}
         <div className={styles.compassSection}>
+          <div className={styles.topMarker} aria-hidden="true" />
+
           <div className={`${styles.compassWrapper} ${isAligned ? styles.alignedCompass : ''}`}>
             <div className={`${styles.glowRing} ${isAligned ? styles.glowAligned : ''}`} />
 
-            <svg className={styles.degreeRing} viewBox="0 0 200 200" aria-hidden="true">
-              {Array.from({ length: 36 }).map((_, idx) => {
-                const angle = idx * 10;
-                const isMajor = idx % 3 === 0;
-                return (
-                  <line
-                    key={angle}
-                    x1="100"
-                    y1={isMajor ? '4' : '8'}
-                    x2="100"
-                    y2="14"
-                    stroke={isMajor ? 'currentColor' : 'rgba(128,128,128,0.35)'}
-                    strokeWidth={isMajor ? '2' : '1'}
-                    transform={`rotate(${angle} 100 100)`}
-                  />
-                );
-              })}
-            </svg>
-
-            {/* Cardinal labels */}
-            <div className={styles.cardinalPoints}>
-              <span className={`${styles.point} ${styles.n}`}>ش</span>
-              <span className={`${styles.point} ${styles.s}`}>ج</span>
-              <span className={`${styles.point} ${styles.e}`}>ق</span>
-              <span className={`${styles.point} ${styles.w}`}>غ</span>
-            </div>
-
-            {/* Needle */}
+            {/* Rotating Dial (North + degree ticks + Qibla pointer rotate smoothly together) */}
             <div
-              className={`${styles.needle} ${isAligned ? styles.needleAligned : ''}`}
-              style={{ transform: `rotate(${isCalibrating ? 0 : needleDeg}deg)`, transition: 'transform 0.3s ease-out' }}
+              className={styles.compassDial}
+              style={{ transform: `rotate(${dialDeg}deg)` }}
             >
-              <div className={styles.kaabaPointer}>
-                <Navigation size={28} fill="currentColor" />
-                <span className={styles.kaabaLabel}>الكعبة</span>
+              <svg className={styles.degreeRing} viewBox="0 0 200 200" aria-hidden="true">
+                {Array.from({ length: 36 }).map((_, idx) => {
+                  const angle = idx * 10;
+                  const isMajor = idx % 3 === 0;
+                  return (
+                    <line
+                      key={angle}
+                      x1="100"
+                      y1={isMajor ? '4' : '8'}
+                      x2="100"
+                      y2="14"
+                      stroke={isMajor ? 'currentColor' : 'rgba(128,128,128,0.35)'}
+                      strokeWidth={isMajor ? '2' : '1'}
+                      transform={`rotate(${angle} 100 100)`}
+                    />
+                  );
+                })}
+              </svg>
+
+              {/* Cardinal labels */}
+              <div className={styles.cardinalPoints}>
+                <span className={`${styles.point} ${styles.n}`}>ش</span>
+                <span className={`${styles.point} ${styles.s}`}>ج</span>
+                <span className={`${styles.point} ${styles.e}`}>ق</span>
+                <span className={`${styles.point} ${styles.w}`}>غ</span>
+              </div>
+
+              {/* Kaaba Needle fixed at Qibla bearing on the dial */}
+              <div
+                className={`${styles.needle} ${isAligned ? styles.needleAligned : ''}`}
+                style={{ transform: `rotate(${qiblaDirection}deg)` }}
+              >
+                <div className={styles.kaabaPointer}>
+                  <Navigation size={28} fill="currentColor" />
+                  <span className={styles.kaabaLabel}>الكعبة</span>
+                </div>
               </div>
             </div>
 
@@ -216,11 +263,29 @@ export default function Qibla() {
             <button
               type="button"
               onClick={requestCompassPermission}
-              className={styles.alignedBadge}
-              style={{ marginTop: '0.75rem', cursor: 'pointer' }}
+              className={styles.enableCompassBtn}
             >
+              <Compass size={16} />
               {t('qibla.enable_compass')}
             </button>
+          )}
+
+          {!hasLiveSensor && (
+            <div className={styles.manualSliderWrap}>
+              <label htmlFor="manual-heading" className={styles.manualSliderLabel}>
+                <span>{t('qibla.manual_rotate')}</span>
+                <span>{heading}°</span>
+              </label>
+              <input
+                id="manual-heading"
+                type="range"
+                min="0"
+                max="359"
+                value={heading}
+                onChange={(e) => updateHeadingSmooth(Number(e.target.value))}
+                className={styles.manualSlider}
+              />
+            </div>
           )}
         </div>
 
@@ -230,16 +295,30 @@ export default function Qibla() {
           {/* Direction Display */}
           <div className={styles.directionCard}>
             <p className={styles.directionLabel}>{t('qibla.direction')}</p>
-            <p className={styles.directionValue}>{isCalibrating ? '---' : `${qiblaDirection}°`}</p>
+            <p className={styles.directionValue}>{qiblaDirection}°</p>
           </div>
 
           {/* GPS Status */}
           <div className={`${styles.statusCard} ${gpsStatus === 'granted' ? styles.statusGranted : styles.statusDenied}`}>
-            <MapPin size={15} />
-            <div>
-              <p className={styles.statusTitle}>{gpsStatus === 'granted' ? t('qibla.gps_enabled') : t('qibla.gps_disabled')}</p>
+            <MapPin size={16} className={styles.statusIcon} />
+            <div className={styles.statusBody}>
+              <p className={styles.statusTitle}>
+                {gpsStatus === 'granted'
+                  ? t('qibla.gps_enabled')
+                  : gpsStatus === 'loading'
+                    ? t('qibla.gps_loading')
+                    : t('qibla.gps_disabled')}
+              </p>
               <p className={styles.statusSub}>{renderedLocation}</p>
             </div>
+            <button
+              type="button"
+              onClick={requestGps}
+              className={styles.retryBtn}
+              title={t('qibla.retry_gps')}
+            >
+              <RefreshCw size={15} className={gpsStatus === 'loading' ? styles.spinning : ''} />
+            </button>
           </div>
 
           {/* City Selector */}
@@ -268,7 +347,7 @@ export default function Qibla() {
             <div className={styles.headingRow}>
               <span className={styles.headingLabel}>{t('qibla.difference')}</span>
               <span className={`${styles.headingValue} ${isAligned ? styles.alignedText : ''}`}>
-                {isCalibrating ? '---' : `${Math.round(diff)}°`}
+                {Math.round(diff)}°
               </span>
             </div>
           </div>
