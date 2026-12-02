@@ -4,7 +4,6 @@ import { AppLayout } from './components/layout/AppLayout';
 import Home from './pages/Home';
 import Quran from './pages/Quran';
 import Game from './pages/Game';
-import Profile from './pages/Profile';
 import Adhkar from './pages/Adhkar';
 import Qibla from './pages/Qibla';
 import Names from './pages/Names';
@@ -23,7 +22,6 @@ function App() {
             <Route path="qibla" element={<Qibla />} />
             <Route path="names" element={<Names />} />
             <Route path="tasbeeh" element={<Tasbeeh />} />
-            <Route path="profile" element={<Profile />} />
           </Route>
 
           {/* Fallback */}

@@ -1,16 +1,13 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookOpen, Trophy, Sun, Moon, Heart, ScrollText, Bell, BellOff, VolumeX, User, Compass } from 'lucide-react';
+import { Home, BookOpen, Trophy, Sun, Moon, Heart, ScrollText, Bell, BellOff, VolumeX, Languages, Compass } from 'lucide-react';
 import styles from './AppLayout.module.css';
 import { usePrayerContext } from '../../context/prayerContext';
 import { useAdhanPlayer } from '../../hooks/useAdhanPlayer';
-import { getUserStats, STATS_UPDATED_EVENT } from '../../lib/stats';
 
 export function AppLayout() {
   const { t, i18n } = useTranslation();
-
-  const [stats, setStats] = useState(() => getUserStats());
 
   const { prayers } = usePrayerContext();
   const { isPlaying, activePrayer, stopAdhan, requestPermission, permission } = useAdhanPlayer(prayers);
@@ -30,17 +27,14 @@ export function AppLayout() {
   }, [isDarkMode]);
 
   useEffect(() => {
-    const handleSync = () => {
-      setStats(getUserStats());
-    };
-    window.addEventListener(STATS_UPDATED_EVENT, handleSync);
-    return () => window.removeEventListener(STATS_UPDATED_EVENT, handleSync);
-  }, []);
-
-  useEffect(() => {
     document.documentElement.dir = i18n.dir();
     document.documentElement.lang = i18n.language;
   }, [i18n, i18n.language]);
+
+  const toggleLanguage = () => {
+    const nextLang = i18n.language.startsWith('ar') ? 'en' : 'ar';
+    i18n.changeLanguage(nextLang);
+  };
 
   const navItems = [
     { name: t('app.home'), path: '/', icon: <Home size={22} /> },
@@ -78,18 +72,6 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
-
-        <div className={styles.bottomSection}>
-          <NavLink to="/profile" className={styles.profile}>
-            <div className={styles.avatar}>☪</div>
-            <div className={styles.userInfo}>
-              <span className={styles.userName}>{t('app.seeker')}</span>
-              <span className={styles.userStatus}>
-                {t('app.level')} {stats.level} • {stats.points.toLocaleString()}
-              </span>
-            </div>
-          </NavLink>
-        </div>
       </aside>
 
       {/* Main Content Area */}
@@ -97,7 +79,7 @@ export function AppLayout() {
         <div className={styles.header}>
           <div className={styles.welcome}>
             <p className="text-small">{t('app.greeting')}</p>
-            <h2 className="heading-md">{t('app.seeker')}</h2>
+            <h2 className="heading-md">{t('app.name')}</h2>
           </div>
           <div className={styles.actions}>
             {permission !== 'granted' && permission !== 'unsupported' && (
@@ -119,9 +101,13 @@ export function AppLayout() {
                 <Bell size={20} />
               </button>
             )}
-            <NavLink to="/profile" className={styles.themeToggle} title={t('app.profile')}>
-              <User size={20} />
-            </NavLink>
+            <button
+              className={styles.themeToggle}
+              onClick={toggleLanguage}
+              title={i18n.language.startsWith('ar') ? 'English' : 'العربية'}
+            >
+              <Languages size={20} />
+            </button>
             <button
               className={styles.themeToggle}
               onClick={() => setIsDarkMode(!isDarkMode)}
