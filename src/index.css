@@ -14,6 +14,7 @@
   /* Accent Colors */
   --accent-gold: #D97706;
   --accent-bronze: #A8844F;
+  --accent-rust: #DC2626;
 
   /* Text Colors */
   --text-charcoal: #0F172A;
@@ -49,6 +50,7 @@
   --radius-md: 12px;
   --radius-lg: 20px;
   --radius-xl: 32px;
+  --radius-2xl: 24px;
   --radius-full: 9999px;
 
   /* Shadows */
@@ -82,6 +84,12 @@
   padding: 0;
 }
 
+html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
 body {
   font-family: var(--font-body);
   background-color: var(--secondary-ivory);
@@ -94,7 +102,13 @@ body {
 
 /* RTL: switch body font to Arabic */
 :root:lang(ar) body,
-[dir='rtl'] body {
+[dir='rtl'] html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
   font-family: var(--font-arabic);
 }
 
@@ -119,7 +133,13 @@ body {
   line-height: 1.4;
 }
 
-.text-body {
+.text-html,
+body {
+  overflow-x: hidden;
+  max-width: 100%;
+}
+
+body {
   font-size: 1rem;
   font-weight: 400;
   color: var(--text-slate);
@@ -169,5 +189,6 @@ button {
 
 .mt-2 { margin-top: 0.5rem; }
 .mt-4 { margin-top: 1rem; }
+.w-full { width: 100%; }
 .text-xs { font-size: 0.75rem; }
 .opacity-75 { opacity: 0.75; }

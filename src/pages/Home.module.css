@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-6);
-  direction: rtl;
 }
 
 /* ── Hero & Prayers ── */
@@ -70,24 +69,24 @@
 }
 
 .prayerList {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   background: rgba(255, 255, 255, 0.1);
   padding: var(--spacing-3);
   border-radius: var(--radius-xl);
   backdrop-filter: blur(8px);
   border: 1px solid rgba(255, 255, 255, 0.15);
-  overflow-x: auto;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
 }
 
 .prayerItem {
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 8px 12px;
+  justify-content: center;
+  padding: 8px 6px;
   border-radius: var(--radius-lg);
-  min-width: 60px;
+  min-width: 0;
   transition: all 0.3s;
 }
 
@@ -401,4 +400,64 @@
 .playBtn:hover {
   background: #0d4a33;
   transform: translateY(-1px);
+}
+
+@media (max-width: 560px) {
+  .container {
+    gap: var(--spacing-4);
+  }
+
+  .hero {
+    padding: var(--spacing-4);
+    border-radius: var(--radius-xl);
+  }
+
+  .prayerTitle {
+    font-size: 2.15rem;
+  }
+
+  .prayerList {
+    padding: 6px;
+    gap: 4px;
+  }
+
+  .prayerItem {
+    padding: 6px 2px;
+  }
+
+  .pName {
+    font-size: 0.72rem;
+  }
+
+  .pTime {
+    font-size: 0.68rem;
+  }
+
+  .arabicQuote {
+    font-size: 1.25rem;
+    line-height: 1.75;
+  }
+
+  .quickActionsContainer {
+    grid-template-columns: 1fr;
+  }
+
+  .continueCard {
+    gap: var(--spacing-3);
+  }
+
+  .continueContent {
+    gap: var(--spacing-3);
+    min-width: 0;
+  }
+
+  .continueTitle {
+    font-size: 0.95rem;
+  }
+
+  .resumeBtn,
+  .playBtn {
+    flex-shrink: 0;
+    padding: 8px 12px;
+  }
 }

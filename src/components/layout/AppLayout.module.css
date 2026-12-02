@@ -2,10 +2,11 @@
   display: flex;
   min-height: 100vh;
   background-color: var(--secondary-ivory);
+  width: 100%;
 }
 
 .sidebar {
-  width: 280px;
+  width: 270px;
   background: linear-gradient(160deg, #0F5C4D 0%, #0d4a33 60%, #1a7b5c 100%);
   color: #ffffff;
   display: flex;
@@ -14,7 +15,7 @@
   top: 0;
   bottom: 0;
   inset-inline-start: 0;
-  z-index: 10;
+  z-index: 20;
   overflow-y: auto;
 }
 
@@ -32,60 +33,12 @@
   width: 40px;
   height: 40px;
   object-fit: contain;
+  flex-shrink: 0;
 }
-
-.logoutBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  margin-top: var(--spacing-3);
-  background: rgba(255, 255, 255, 0.15);
-  color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  padding: 10px 16px;
-  border-radius: var(--radius-lg);
-  cursor: pointer;
-  font-size: 0.875rem;
-  font-weight: 500;
-  transition: all 0.2s ease;
-  backdrop-filter: blur(4px);
-}
-
-.logoutBtn:hover {
-  background: rgba(220, 53, 69, 0.85);
-  border-color: rgba(220, 53, 69, 0.9);
-  transform: translateY(-1px);
-  box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
-}
-
-/* Secret admin access button — nearly invisible */
-.secretAdminBtn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 24px;
-  height: 24px;
-  margin: var(--spacing-3) auto 0;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  opacity: 0.08;
-  color: #ffffff;
-  border-radius: 50%;
-  transition: opacity 0.2s ease;
-  padding: 0;
-}
-
-.secretAdminBtn:hover {
-  opacity: 0.18;
-}
-
 
 .logoText {
   font-family: var(--font-latin);
-  font-size: 1.5rem;
+  font-size: 1.45rem;
   font-weight: 700;
   color: #ffffff;
   letter-spacing: -0.02em;
@@ -93,7 +46,7 @@
 
 .nav {
   flex: 1;
-  padding: 0 var(--spacing-4);
+  padding: 0 var(--spacing-4) var(--spacing-6);
   display: flex;
   flex-direction: column;
   gap: var(--spacing-2);
@@ -104,7 +57,7 @@
   align-items: center;
   padding: var(--spacing-3) var(--spacing-4);
   border-radius: var(--radius-lg);
-  color: rgba(255, 255, 255, 0.8);
+  color: rgba(255, 255, 255, 0.85);
   transition: all 0.2s ease;
   font-weight: 500;
 }
@@ -117,79 +70,30 @@
 .navItem.active {
   background-color: rgba(255, 255, 255, 0.22);
   color: #ffffff;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 }
 
 .icon {
   margin-inline-end: var(--spacing-3);
   display: flex;
   align-items: center;
+  justify-content: center;
   flex-shrink: 0;
 }
 
 .navText {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   white-space: nowrap;
-}
-
-.bottomSection {
-  padding: var(--spacing-4);
-  border-top: 1px solid rgba(255, 255, 255, 0.15);
-}
-
-.profile {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-3);
-  padding: var(--spacing-3) var(--spacing-4);
-  background: rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: var(--radius-xl);
-}
-
-.avatar {
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  background: rgba(255, 255, 255, 0.25);
-  color: #ffffff;
-  border: 2px solid rgba(255, 255, 255, 0.4);
-  border-radius: var(--radius-full);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.userInfo {
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-.userName {
-  font-weight: 600;
-  font-size: 0.8rem;
-  color: #ffffff;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.userStatus {
-  font-size: 0.7rem;
-  color: rgba(255, 255, 255, 0.7);
 }
 
 /* Main Content Area */
 .mainContent {
   flex: 1;
-  margin-inline-start: 280px; /* offset sidebar */
+  margin-inline-start: 270px;
   display: flex;
   flex-direction: column;
   min-height: 100vh;
+  min-width: 0;
   background-color: var(--secondary-ivory);
 }
 
@@ -198,18 +102,39 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: var(--spacing-3);
   position: sticky;
-  top: 0; /* Changed from variable to inherit base */
-  z-index: 5;
-  backdrop-filter: blur(10px);
+  top: 0;
+  z-index: 15;
+  backdrop-filter: blur(12px);
   background-color: var(--secondary-ivory);
-  opacity: 0.95;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.headerBrand {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-3);
+  min-width: 0;
+}
+
+.mobileLogo {
+  display: none;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.welcome {
+  min-width: 0;
 }
 
 .actions {
   display: flex;
   align-items: center;
-  gap: var(--spacing-4);
+  gap: var(--spacing-3);
+  flex-shrink: 0;
 }
 
 .themeToggle {
@@ -232,11 +157,12 @@
 }
 
 .pageContent {
-  padding: 0 var(--spacing-8) var(--spacing-8) var(--spacing-8);
+  padding: var(--spacing-6) var(--spacing-8) var(--spacing-8);
   flex: 1;
   max-width: 1400px;
   margin: 0 auto;
   width: 100%;
+  min-width: 0;
 }
 
 /* Mobile Nav - Hidden on Desktop */
@@ -244,15 +170,14 @@
   display: none;
 }
 
-/* Responsive adjustments */
-@media (max-width: 768px) {
+/* Tablet breakpoint */
+@media (max-width: 1024px) {
   .sidebar {
-    display: none; /* Hide sidebar on mobile */
+    width: 230px;
   }
 
   .mainContent {
-    margin-inline-start: 0;
-    padding-bottom: 80px; /* space for bottom nav */
+    margin-inline-start: 230px;
   }
 
   .header {
@@ -260,22 +185,67 @@
   }
 
   .pageContent {
-    padding: 0 var(--spacing-5) var(--spacing-5);
+    padding: var(--spacing-5);
+  }
+}
+
+/* Mobile & small tablet breakpoint */
+@media (max-width: 768px) {
+  .sidebar {
+    display: none;
+  }
+
+  .mainContent {
+    margin-inline-start: 0;
+    padding-bottom: calc(80px + env(safe-area-inset-bottom));
+  }
+
+  .header {
+    padding: 12px 16px;
+  }
+
+  .mobileLogo {
+    display: block;
+  }
+
+  .welcome :global(.heading-md) {
+    font-size: 1.05rem;
+  }
+
+  .actions {
+    gap: 8px;
+  }
+
+  .themeToggle {
+    width: 36px;
+    height: 36px;
+  }
+
+  .pageContent {
+    padding: 16px;
   }
 
   .mobileNav {
     display: flex;
-    justify-content: space-around;
     align-items: center;
+    justify-content: flex-start;
     position: fixed;
     bottom: 0;
     inset-inline-start: 0;
     inset-inline-end: 0;
-    height: 70px;
+    height: calc(68px + env(safe-area-inset-bottom));
     background-color: var(--white);
     border-top: 1px solid var(--border-light);
+    box-shadow: 0 -4px 16px rgba(15, 23, 42, 0.06);
     z-index: 100;
-    padding-bottom: env(safe-area-inset-bottom);
+    padding: 4px 6px env(safe-area-inset-bottom);
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .mobileNav::-webkit-scrollbar {
+    display: none;
   }
 
   .mobileNavItem {
@@ -283,26 +253,38 @@
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: 3px;
     color: var(--text-gray);
-    font-size: 0.7rem;
-    flex: 1;
+    font-size: 0.68rem;
+    font-weight: 600;
+    flex: 1 0 64px;
+    min-width: 64px;
     height: 100%;
+    padding: 4px 6px;
+    border-radius: var(--radius-md);
+    transition: color 0.2s ease, background-color 0.2s ease;
+  }
+
+  .mobileNav .icon {
+    margin-inline-end: 0;
+  }
+
+  .mobileNavText {
+    white-space: nowrap;
+    line-height: 1.2;
   }
 
   .mobileNavItem.active {
     color: var(--primary-emerald);
+    background-color: var(--primary-light);
   }
 }
 
 /* ── Adhan Modal Overlay ── */
 .adhanOverlay {
   position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: rgba(15, 23, 42, 0.85); /* Dark overlay */
+  inset: 0;
+  background: rgba(15, 23, 42, 0.85);
   backdrop-filter: blur(8px);
   z-index: 9999;
   display: flex;
@@ -314,7 +296,7 @@
 .adhanModal {
   background: var(--white);
   border-radius: var(--radius-2xl);
-  padding: 40px;
+  padding: 32px 24px;
   width: 100%;
   max-width: 400px;
   text-align: center;
@@ -354,18 +336,17 @@
 }
 
 .adhanTitle {
-  font-size: 1.8rem;
+  font-size: 1.5rem;
   font-weight: 800;
   color: var(--text-charcoal);
   margin: 0;
 }
 
 .adhanSub {
-  font-size: 1.2rem;
+  font-size: 1.1rem;
   font-weight: 600;
   color: var(--primary-sage);
-  margin: 0;
-  margin-bottom: 12px;
+  margin: 0 0 12px;
 }
 
 .stopAdhanBtn {

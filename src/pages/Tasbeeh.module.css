@@ -2,7 +2,6 @@
   display: flex;
   flex-direction: column;
   gap: var(--spacing-6);
-  direction: rtl;
   max-width: 900px;
   margin: 0 auto;
 }
@@ -304,4 +303,41 @@
 @keyframes popIn {
   0% { opacity: 0; transform: scale(0.8); }
   100% { opacity: 1; transform: scale(1); }
+}
+
+@media (max-width: 560px) {
+  .container {
+    gap: var(--spacing-4);
+  }
+
+  .pageHeader {
+    padding: var(--spacing-4);
+  }
+
+  .pageTitle {
+    font-size: 1.45rem;
+  }
+
+  .selectorCard,
+  .infoCard,
+  .counterSection {
+    padding: var(--spacing-4);
+  }
+
+  .counterCircleWrap {
+    width: 225px;
+    height: 225px;
+    margin-bottom: var(--spacing-5);
+  }
+
+  .countNumber {
+    font-size: 3.75rem;
+  }
+
+  .counterActions {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+    gap: var(--spacing-3);
+  }
 }

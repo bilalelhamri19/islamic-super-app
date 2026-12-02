@@ -77,9 +77,12 @@ export function AppLayout() {
       {/* Main Content Area */}
       <main className={styles.mainContent}>
         <div className={styles.header}>
-          <div className={styles.welcome}>
-            <p className="text-small">{t('app.greeting')}</p>
-            <h2 className="heading-md">{t('app.name')}</h2>
+          <div className={styles.headerBrand}>
+            <img src="/logo.png" className={styles.mobileLogo} alt={t('app.name')} />
+            <div className={styles.welcome}>
+              <p className="text-small">{t('app.greeting')}</p>
+              <h2 className="heading-md">{t('app.name')}</h2>
+            </div>
           </div>
           <div className={styles.actions}>
             {permission !== 'granted' && permission !== 'unsupported' && (
