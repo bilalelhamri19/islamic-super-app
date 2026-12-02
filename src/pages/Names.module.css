@@ -20,9 +20,10 @@
 
 .pageLabel {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--primary-sage);
+  font-weight: 800;
+  color: var(--accent-gold);
   text-transform: uppercase;
+  letter-spacing: 0.06em;
   margin-bottom: 0.2rem;
 }
 
@@ -34,14 +35,14 @@
 }
 
 .pageSub {
-  font-size: 0.85rem;
+  font-size: 0.88rem;
   color: var(--text-gray);
 }
 
 /* ── Grid Layout ── */
 .gridContainer {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: var(--spacing-4);
 }
 
@@ -49,10 +50,10 @@
 .nameCard {
   background: var(--white);
   border-radius: var(--radius-xl);
-  padding: var(--spacing-4);
+  padding: var(--spacing-5) var(--spacing-4);
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-sm);
-  transition: all 0.3s ease;
+  transition: all 0.25s ease;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -64,7 +65,7 @@
 .nameCard:hover {
   transform: translateY(-4px);
   box-shadow: var(--shadow-md);
-  border-color: rgba(15, 92, 77, 0.3);
+  border-color: rgba(200, 147, 46, 0.45);
 }
 
 .nameCard::before {
@@ -75,8 +76,8 @@
   width: 100%;
   height: 4px;
   background: linear-gradient(90deg, var(--primary-emerald), var(--accent-gold));
-  opacity: 0;
-  transition: opacity 0.3s ease;
+  opacity: 0.75;
+  transition: opacity 0.25s ease;
 }
 
 .nameCard:hover::before {
@@ -91,31 +92,31 @@
 }
 
 .numberBadge {
-  width: 24px;
-  height: 24px;
+  width: 26px;
+  height: 26px;
   border-radius: 50%;
-  background: var(--secondary-ivory);
+  background: var(--primary-light);
   color: var(--primary-emerald);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.75rem;
   font-weight: 800;
-  border: 1px solid var(--border-light);
+  font-variant-numeric: tabular-nums;
 }
 
 .arabicName {
   font-family: var(--font-arabic);
-  font-size: 1.8rem;
+  font-size: 1.95rem;
   font-weight: 700;
   color: var(--primary-emerald);
   margin-bottom: var(--spacing-2);
 }
 
 .nameMeaning {
-  font-size: 0.8rem;
+  font-size: 0.84rem;
   color: var(--text-slate);
-  line-height: 1.5;
+  line-height: 1.6;
 }
 
 @media (max-width: 560px) {
@@ -137,10 +138,10 @@
   }
 
   .nameCard {
-    padding: var(--spacing-3);
+    padding: var(--spacing-4) var(--spacing-3);
   }
 
   .arabicName {
-    font-size: 1.4rem;
+    font-size: 1.45rem;
   }
 }

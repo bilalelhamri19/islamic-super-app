@@ -1,8 +1,8 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-6);
-  max-width: 700px;
+  gap: var(--spacing-5);
+  max-width: 740px;
   margin: 0 auto;
 }
 
@@ -22,9 +22,10 @@
 
 .pageLabel {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--primary-sage);
+  font-weight: 800;
+  color: var(--accent-gold);
   text-transform: uppercase;
+  letter-spacing: 0.06em;
   margin-bottom: 0.2rem;
 }
 
@@ -36,14 +37,14 @@
 }
 
 .pageSub {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--text-gray);
 }
 
 /* ── Stats Row ── */
 .statsRow {
   display: flex;
-  gap: var(--spacing-3);
+  gap: var(--spacing-2);
   align-items: center;
   flex-wrap: wrap;
 }
@@ -53,11 +54,11 @@
   align-items: center;
   gap: 6px;
   background: var(--secondary-ivory);
-  padding: 8px 12px;
+  padding: 8px 14px;
   border-radius: var(--radius-full);
   font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--text-slate);
+  font-weight: 800;
+  color: var(--text-charcoal);
   border: 1px solid var(--border-light);
 }
 
@@ -70,21 +71,21 @@
 }
 
 .resetBtn {
-  background: transparent;
+  background: var(--secondary-ivory);
   border: 1px solid var(--border-light);
   color: var(--text-gray);
-  padding: 6px 12px;
-  border-radius: var(--radius-lg);
+  padding: 8px 14px;
+  border-radius: var(--radius-full);
   font-size: 0.8rem;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
 }
 
 .resetBtn:hover {
-  background: #FEF2F2;
-  color: #DC2626;
-  border-color: #FCA5A5;
+  background: var(--accent-rust-soft);
+  color: var(--accent-rust);
+  border-color: rgba(220, 38, 38, 0.35);
 }
 
 /* ── Path View ── */
@@ -92,7 +93,7 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: var(--spacing-4) 0;
+  padding: var(--spacing-3) 0;
 }
 
 .pathNode {
@@ -101,13 +102,13 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--spacing-4);
+  gap: var(--spacing-3);
   z-index: 2;
 }
 
 .nodeCircle {
-  width: 64px;
-  height: 64px;
+  width: 66px;
+  height: 66px;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -118,8 +119,8 @@
 }
 
 .activeNode {
-  background: linear-gradient(135deg, var(--primary-emerald), var(--primary-sage));
-  color: var(--white);
+  background: linear-gradient(135deg, var(--primary-emerald), var(--accent-gold));
+  color: #ffffff;
 }
 
 .lockedNode {
@@ -140,7 +141,7 @@
 }
 
 .lockedCard {
-  opacity: 0.7;
+  opacity: 0.72;
   background: var(--secondary-ivory);
 }
 
@@ -150,47 +151,27 @@
 
 .levelTag {
   display: inline-block;
-  background: var(--secondary-ivory);
+  background: var(--primary-light);
   color: var(--primary-emerald);
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: var(--radius-full);
-  font-size: 0.75rem;
+  font-size: 0.76rem;
   font-weight: 800;
   margin-bottom: 8px;
 }
 
 .levelTitle {
   font-size: 1.3rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-charcoal);
-}
-
-.levelDesc {
-  font-size: 0.85rem;
-  color: var(--text-gray);
-  margin-bottom: var(--spacing-4);
 }
 
 .lockedDesc {
   font-size: 0.85rem;
   color: var(--text-gray);
-  font-style: italic;
   padding: var(--spacing-3);
-  background: rgba(0,0,0,0.03);
+  background: var(--secondary-sand);
   border-radius: var(--radius-md);
-}
-
-.progressContainer {
-  margin-top: var(--spacing-2);
-}
-
-.progressHeader {
-  display: flex;
-  justify-content: space-between;
-  margin-bottom: 6px;
-  font-size: 0.8rem;
-  font-weight: 600;
-  color: var(--text-slate);
 }
 
 .progressBar {
@@ -202,38 +183,42 @@
 
 .progressFill {
   height: 100%;
-  background: var(--primary-emerald);
+  background: linear-gradient(90deg, var(--primary-emerald), var(--accent-gold));
   border-radius: var(--radius-full);
+  transition: width 0.3s ease;
 }
 
 .connector {
   width: 4px;
-  height: 60px;
-  background: var(--primary-emerald);
-  opacity: 0.2;
-  margin: -5px 0;
+  height: 46px;
+  background: linear-gradient(180deg, var(--primary-emerald), var(--accent-gold));
+  opacity: 0.28;
+  margin: -2px 0;
   z-index: 1;
+  border-radius: var(--radius-full);
 }
 
 /* ── Quiz View ── */
 .backButton {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  background: none;
-  border: none;
+  gap: 6px;
+  background: var(--white);
+  border: 1px solid var(--border-light);
   color: var(--text-slate);
-  font-weight: 600;
-  font-size: 0.9rem;
+  font-weight: 700;
+  font-size: 0.88rem;
   cursor: pointer;
-  padding: 0;
+  padding: 8px 16px;
+  border-radius: var(--radius-full);
   width: fit-content;
-  transition: color 0.2s;
+  transition: all 0.2s;
   font-family: inherit;
 }
 
 .backButton:hover {
   color: var(--primary-emerald);
+  border-color: var(--primary-emerald);
 }
 
 .quizCard {
@@ -253,9 +238,9 @@
 
 .questionText {
   font-size: 1.4rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-charcoal);
-  line-height: 1.5;
+  line-height: 1.55;
   margin-bottom: var(--spacing-5);
 }
 
@@ -271,12 +256,12 @@
   justify-content: space-between;
   align-items: center;
   width: 100%;
-  padding: 16px;
-  background: var(--white);
+  padding: 15px 18px;
+  background: var(--secondary-ivory);
   border: 2px solid var(--border-light);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   font-size: 1rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-charcoal);
   text-align: start;
   cursor: pointer;
@@ -286,31 +271,31 @@
 
 .optionBtn:hover:not(:disabled) {
   border-color: var(--primary-emerald);
-  background: var(--secondary-ivory);
+  background: var(--primary-light);
 }
 
 .optionSelected {
   border-color: var(--primary-emerald);
-  background: #ECFDF5;
-  color: #065F46;
+  background: var(--primary-light);
+  color: var(--primary-emerald);
 }
 
 .optionCorrect {
-  border-color: #10B981;
-  background: #D1FAE5;
-  color: #065F46;
+  border-color: var(--accent-success);
+  background: var(--accent-success-soft);
+  color: var(--accent-success);
 }
 
 .optionIncorrect {
-  border-color: #EF4444;
-  background: #FEE2E2;
-  color: #991B1B;
+  border-color: var(--accent-rust);
+  background: var(--accent-rust-soft);
+  color: var(--accent-rust);
 }
 
 .feedbackBox {
   padding: 12px 16px;
   border-radius: var(--radius-lg);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.95rem;
   display: flex;
   align-items: center;
@@ -318,13 +303,13 @@
 }
 
 .correctFeedback {
-  background: #D1FAE5;
-  color: #065F46;
+  background: var(--accent-success-soft);
+  color: var(--accent-success);
 }
 
 .incorrectFeedback {
-  background: #FEE2E2;
-  color: #991B1B;
+  background: var(--accent-rust-soft);
+  color: var(--accent-rust);
 }
 
 /* ── Results View ── */
@@ -338,21 +323,23 @@
 }
 
 .resultTitle {
-  font-size: 1.6rem;
-  font-weight: 800;
+  font-size: 1.65rem;
+  font-weight: 900;
   color: var(--text-charcoal);
 }
 
 .resultSub {
   font-size: 1rem;
   color: var(--text-slate);
+  font-weight: 600;
 }
 
 .scoreDisplay {
-  font-size: 3.5rem;
-  font-weight: 800;
+  font-size: 3.6rem;
+  font-weight: 900;
   color: var(--primary-emerald);
   line-height: 1;
+  font-variant-numeric: tabular-nums;
 }
 
 .answersReview {
@@ -368,34 +355,35 @@
 }
 
 .reviewDot.correct {
-  background: #10B981;
+  background: var(--accent-success);
 }
 
 .reviewDot.wrong {
-  background: #EF4444;
+  background: var(--accent-rust);
 }
 
 .resultMessage {
   background: var(--secondary-ivory);
+  border: 1px solid var(--border-light);
   padding: var(--spacing-4);
   border-radius: var(--radius-lg);
   width: 100%;
 }
 
 .successMsg {
-  color: #059669;
-  font-weight: 700;
+  color: var(--accent-success);
+  font-weight: 800;
   font-size: 1.1rem;
 }
 
 .failMsg {
-  color: #D97706;
-  font-weight: 700;
+  color: var(--accent-gold);
+  font-weight: 800;
   font-size: 1.1rem;
 }
 
 .bonusMsg {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--text-gray);
   margin-top: 4px;
 }
@@ -413,11 +401,8 @@
 
 /* Confetti */
 .confettiContainer {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  position: fixed;
+  inset: 0;
   pointer-events: none;
   z-index: 100;
   overflow: hidden;
@@ -427,7 +412,6 @@
   position: absolute;
   width: 10px;
   height: 20px;
-  background-color: #f00;
   animation: fall 3s linear infinite;
 }
 
@@ -438,7 +422,7 @@
 
 @keyframes bounce {
   0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-15px); }
+  50% { transform: translateY(-12px); }
 }
 
 @media (max-width: 560px) {
@@ -475,7 +459,7 @@
 
   .optionBtn {
     padding: 12px 14px;
-    font-size: 0.95rem;
+    font-size: 0.94rem;
   }
 
   .resultActions {

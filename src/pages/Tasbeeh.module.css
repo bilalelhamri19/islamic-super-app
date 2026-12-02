@@ -1,8 +1,8 @@
 .container {
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-6);
-  max-width: 900px;
+  gap: var(--spacing-5);
+  max-width: 920px;
   margin: 0 auto;
 }
 
@@ -10,7 +10,7 @@
 .pageHeader {
   display: flex;
   justify-content: space-between;
-  align-items: flex-start;
+  align-items: center;
   flex-wrap: wrap;
   gap: var(--spacing-4);
   background: var(--white);
@@ -22,9 +22,10 @@
 
 .pageLabel {
   font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--primary-sage);
+  font-weight: 800;
+  color: var(--accent-gold);
   text-transform: uppercase;
+  letter-spacing: 0.06em;
   margin-bottom: 0.2rem;
 }
 
@@ -44,11 +45,11 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--secondary-ivory);
-  padding: 10px 16px;
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--border-light);
-  font-weight: 700;
+  background: var(--accent-gold-soft);
+  padding: 10px 18px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(200, 147, 46, 0.28);
+  font-weight: 800;
   color: var(--text-charcoal);
   font-size: 0.9rem;
 }
@@ -65,12 +66,12 @@
 .mainLayout {
   display: grid;
   grid-template-columns: 1fr;
-  gap: var(--spacing-6);
+  gap: var(--spacing-5);
 }
 
 @media (min-width: 768px) {
   .mainLayout {
-    grid-template-columns: 300px 1fr;
+    grid-template-columns: 310px 1fr;
   }
 }
 
@@ -94,7 +95,7 @@
 
 .selectorLabel {
   font-size: 0.9rem;
-  font-weight: 700;
+  font-weight: 800;
   color: var(--text-charcoal);
 }
 
@@ -102,11 +103,11 @@
   width: 100%;
   padding: 12px;
   border-radius: var(--radius-lg);
-  border: 1.5px solid var(--border-light);
-  background: var(--secondary-sand);
+  border: 1px solid var(--border-light);
+  background: var(--secondary-ivory);
   font-family: inherit;
   font-size: 0.95rem;
-  font-weight: 600;
+  font-weight: 700;
   color: var(--text-charcoal);
   cursor: pointer;
   outline: none;
@@ -115,19 +116,18 @@
 
 .zikrSelect:focus {
   border-color: var(--primary-emerald);
-  background: var(--white);
 }
 
 .targetInfo {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-top: var(--spacing-2);
+  margin-top: 4px;
   color: var(--primary-emerald);
-  font-weight: 700;
+  font-weight: 800;
   font-size: 0.85rem;
-  background: #ECFDF5;
-  padding: 8px 12px;
+  background: var(--primary-light);
+  padding: 9px 14px;
   border-radius: var(--radius-md);
 }
 
@@ -144,15 +144,15 @@
   align-items: center;
   gap: 8px;
   font-size: 1.05rem;
-  font-weight: 700;
+  font-weight: 800;
   margin-bottom: var(--spacing-3);
   color: var(--text-charcoal);
 }
 
 .infoDesc {
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   color: var(--text-slate);
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 /* ── Counter Section ── */
@@ -163,7 +163,7 @@
   justify-content: center;
   background: var(--white);
   padding: var(--spacing-6);
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-2xl);
   border: 1px solid var(--border-light);
   box-shadow: var(--shadow-sm);
 }
@@ -184,14 +184,14 @@
 
 .progressBg {
   fill: none;
-  stroke: var(--secondary-ivory);
-  stroke-width: 6;
+  stroke: var(--secondary-sand);
+  stroke-width: 7;
 }
 
 .progressValue {
   fill: none;
   stroke: var(--primary-emerald);
-  stroke-width: 6;
+  stroke-width: 7;
   stroke-linecap: round;
   transition: stroke-dasharray 0.3s ease, stroke 0.3s ease;
 }
@@ -203,37 +203,35 @@
 /* Tap Area */
 .tapArea {
   position: absolute;
-  top: 15px;
-  left: 15px;
-  right: 15px;
-  bottom: 15px;
+  inset: 16px;
   background: radial-gradient(circle at center, var(--white) 0%, var(--secondary-ivory) 100%);
   border-radius: 50%;
-  border: none;
+  border: 1px solid var(--border-light);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 10px 30px rgba(0,0,0,0.05), inset 0 2px 5px rgba(255,255,255,1);
-  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.1s;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.1s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.15s;
   user-select: none;
   -webkit-tap-highlight-color: transparent;
 }
 
 .tapArea:active:not(:disabled) {
   transform: scale(0.96);
-  box-shadow: 0 2px 10px rgba(0,0,0,0.05), inset 0 4px 10px rgba(0,0,0,0.05);
+  box-shadow: var(--shadow-sm);
 }
 
 .tapAreaDone {
-  background: radial-gradient(circle at center, #FFFBEB 0%, #FEF3C7 100%);
+  background: radial-gradient(circle at center, var(--white) 0%, var(--accent-gold-soft) 100%);
+  border-color: rgba(200, 147, 46, 0.45);
   cursor: default;
 }
 
 .countNumber {
   font-size: 5rem;
-  font-weight: 800;
+  font-weight: 900;
   color: var(--text-charcoal);
   line-height: 1;
   margin-bottom: 8px;
@@ -241,30 +239,30 @@
 }
 
 .countLabel {
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  font-weight: 800;
   color: var(--text-gray);
 }
 
 .tapAreaDone .countLabel {
-  color: #D97706;
+  color: var(--accent-gold);
 }
 
 /* Actions */
 .counterActions {
   display: flex;
-  gap: var(--spacing-4);
+  gap: var(--spacing-3);
 }
 
 .resetBtn {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--white);
-  border: 1.5px solid var(--border-light);
+  background: var(--secondary-ivory);
+  border: 1px solid var(--border-light);
   color: var(--text-slate);
-  padding: 10px 20px;
-  border-radius: var(--radius-lg);
+  padding: 10px 22px;
+  border-radius: var(--radius-full);
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
@@ -273,31 +271,32 @@
 }
 
 .resetBtn:hover {
-  border-color: var(--text-slate);
-  background: var(--secondary-sand);
+  border-color: var(--primary-emerald);
+  color: var(--primary-emerald);
+  background: var(--primary-light);
 }
 
 .nextBtn {
   display: flex;
   align-items: center;
   gap: 8px;
-  background: var(--primary-emerald);
+  background: linear-gradient(135deg, var(--primary-emerald) 0%, var(--primary-green) 100%);
   border: none;
-  color: var(--white);
-  padding: 10px 24px;
-  border-radius: var(--radius-lg);
+  color: #ffffff;
+  padding: 10px 26px;
+  border-radius: var(--radius-full);
   font-size: 0.9rem;
   font-weight: 700;
   cursor: pointer;
   transition: all 0.2s;
   font-family: inherit;
-  box-shadow: 0 4px 12px rgba(15, 92, 77, 0.2);
+  box-shadow: 0 6px 16px rgba(13, 92, 75, 0.25);
   animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
 }
 
 .nextBtn:hover {
-  background: #0d4a33;
   transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgba(13, 92, 75, 0.32);
 }
 
 @keyframes popIn {
@@ -338,6 +337,5 @@
     flex-wrap: wrap;
     justify-content: center;
     width: 100%;
-    gap: var(--spacing-3);
   }
 }

@@ -1,35 +1,41 @@
-@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600;700&family=Noto+Naskh+Arabic:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* ── Modern Royal Blue Islamic Theme Tokens ── */
-  --primary-emerald: #1E40AF;
-  --primary-green: #1E40AF;
-  --primary-sage: #60A5FA;
+  /* ── Emerald & Warm Gold Sanctuary Tokens ── */
+  --primary-emerald: #0D5C4B;
+  --primary-green: #094437;
+  --primary-sage: #2D8A73;
+  --primary-light: rgba(13, 92, 75, 0.09);
 
-  /* Secondary Colors */
-  --secondary-ivory: #F8FAFC;
-  --secondary-sand: #EFF6FF;
-  --secondary-stone: #CBD5E1;
+  /* Surfaces */
+  --secondary-ivory: #F6F4EE;
+  --secondary-sand: #ECE8DE;
+  --secondary-stone: #DDD6C7;
+  --white: #FFFFFF;
+  --glass-bg: rgba(246, 244, 238, 0.85);
 
   /* Accent Colors */
-  --accent-gold: #D97706;
+  --accent-gold: #C8932E;
+  --accent-gold-soft: rgba(200, 147, 46, 0.14);
   --accent-bronze: #A8844F;
+  --accent-blue-soft: rgba(37, 99, 235, 0.1);
+  --accent-success: #059669;
+  --accent-success-soft: rgba(16, 185, 129, 0.12);
   --accent-rust: #DC2626;
+  --accent-rust-soft: rgba(220, 38, 38, 0.1);
 
   /* Text Colors */
-  --text-charcoal: #0F172A;
-  --text-slate: #334155;
-  --text-gray: #64748B;
-  
-  /* System */
-  --white: #FFFFFF;
-  --border-light: #E2E8F0;
+  --text-charcoal: #13221E;
+  --text-slate: #394B45;
+  --text-gray: #6B7C76;
 
-  /* Legacy Mappings for CSS Modules */
+  /* System */
+  --border-light: rgba(19, 34, 30, 0.09);
+
+  /* Aliases */
   --primary: var(--primary-emerald);
-  --primary-light: #E0E7FF;
-  --primary-emerald-light: #E0E7FF;
-  --primary-dark: #1E3A8A;
+  --primary-emerald-light: var(--primary-light);
+  --primary-dark: var(--primary-green);
   --gold: var(--accent-gold);
   --border: var(--border-light);
   --text-primary: var(--text-charcoal);
@@ -46,36 +52,53 @@
   --spacing-5: 1.5rem;
   --spacing-6: 2rem;
   --spacing-8: 3rem;
-  
+
   --radius-md: 12px;
-  --radius-lg: 20px;
-  --radius-xl: 32px;
-  --radius-2xl: 24px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-2xl: 28px;
   --radius-full: 9999px;
 
   /* Shadows */
-  --shadow-sm: 0 2px 8px rgba(31, 41, 55, 0.04);
-  --shadow-md: 0 4px 16px rgba(31, 41, 55, 0.08);
-  --shadow-lg: 0 12px 32px rgba(15, 92, 77, 0.06);
+  --shadow-sm: 0 2px 10px rgba(19, 34, 30, 0.04);
+  --shadow-md: 0 10px 28px rgba(19, 34, 30, 0.07);
+  --shadow-lg: 0 20px 44px rgba(13, 92, 75, 0.12);
 
   /* Fonts */
-  --font-latin: 'Inter', sans-serif;
-  --font-arabic: 'Noto Naskh Arabic', 'Amiri', serif;
+  --font-latin: 'Plus Jakarta Sans', sans-serif;
+  --font-arabic-ui: 'Cairo', sans-serif;
+  --font-arabic: 'Amiri', 'Cairo', serif;
   --font-body: var(--font-latin);
 }
 
 [data-theme='dark'] {
-  --secondary-ivory: #0B1220;
-  --secondary-sand: #111B2E;
-  --secondary-stone: #1E293B;
-  --primary-light: rgba(96, 165, 250, 0.16);
-  --primary-emerald-light: rgba(96, 165, 250, 0.16);
-  
-  --text-charcoal: #F8FAFC;
-  --text-slate: #CBD5E1;
-  --text-gray: #94A3B8;
-  --white: #0F172A;
-  --border-light: #1E293B;
+  --primary-emerald: #10B981;
+  --primary-green: #059669;
+  --primary-sage: #34D399;
+  --primary-light: rgba(16, 185, 129, 0.16);
+
+  --secondary-ivory: #071311;
+  --secondary-sand: #0D1F1B;
+  --secondary-stone: #16302B;
+  --white: #0D1E1A;
+  --glass-bg: rgba(7, 19, 17, 0.85);
+
+  --accent-gold: #F59E0B;
+  --accent-gold-soft: rgba(245, 158, 11, 0.16);
+  --accent-blue-soft: rgba(96, 165, 250, 0.16);
+  --accent-success: #34D399;
+  --accent-success-soft: rgba(16, 185, 129, 0.16);
+  --accent-rust: #EF4444;
+  --accent-rust-soft: rgba(239, 68, 68, 0.16);
+
+  --text-charcoal: #F3F6F4;
+  --text-slate: #C5D1CC;
+  --text-gray: #8AA199;
+  --border-light: rgba(255, 255, 255, 0.09);
+
+  --shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.32);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.42);
+  --shadow-lg: 0 20px 44px rgba(0, 0, 0, 0.55);
 }
 
 * {
@@ -93,60 +116,50 @@ body {
 body {
   font-family: var(--font-body);
   background-color: var(--secondary-ivory);
+  background-image: radial-gradient(circle at top right, rgba(200, 147, 46, 0.05), transparent 40%),
+    radial-gradient(circle at bottom left, rgba(13, 92, 75, 0.05), transparent 40%);
   color: var(--text-charcoal);
-  line-height: 1.6;
+  line-height: 1.65;
   min-height: 100vh;
   transition: background-color 0.3s ease, color 0.3s ease;
   -webkit-font-smoothing: antialiased;
 }
 
-/* RTL: switch body font to Arabic */
+/* RTL: switch UI body font to crisp Cairo */
 :root:lang(ar) body,
-[dir='rtl'] html,
-body {
-  overflow-x: hidden;
-  max-width: 100%;
-}
-
-body {
-  font-family: var(--font-arabic);
+[dir='rtl'] body {
+  font-family: var(--font-arabic-ui);
 }
 
 /* Typography Utility Classes */
 .heading-xl {
   font-size: 2.5rem;
-  font-weight: 700;
+  font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.2;
 }
 
 .heading-lg {
   font-size: 1.875rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.01em;
   line-height: 1.3;
 }
 
 .heading-md {
-  font-size: 1.25rem;
-  font-weight: 600;
-  line-height: 1.4;
+  font-size: 1.2rem;
+  font-weight: 700;
+  line-height: 1.35;
 }
 
-.text-html,
-body {
-  overflow-x: hidden;
-  max-width: 100%;
-}
-
-body {
+.text-body {
   font-size: 1rem;
   font-weight: 400;
   color: var(--text-slate);
 }
 
 .text-small {
-  font-size: 0.875rem;
+  font-size: 0.85rem;
   color: var(--text-gray);
 }
 
@@ -175,6 +188,25 @@ button {
   border: none;
   cursor: pointer;
   font: inherit;
+}
+
+/* Scrollbar polish */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(107, 124, 118, 0.3);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(13, 92, 75, 0.5);
 }
 
 /* Animation Utility */
