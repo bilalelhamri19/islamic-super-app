@@ -3,36 +3,37 @@ import { useTranslation } from 'react-i18next';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Trophy, Star, Target, Zap, ChevronRight, Check, X } from 'lucide-react';
+import { getUserStats, updateUserStats, resetAllProgress, STATS_UPDATED_EVENT } from '../lib/stats';
 import styles from './Game.module.css';
 
 const QUIZ_QUESTIONS = {
   1: [
-    { id: 1, question: 'ماذا يقول المسلم عند التسليم؟', options: ['الحمد لله', 'السلام عليكم', 'أستغفر الله', 'لا إله إلا الله'], answer: 3 },
-    { id: 2, question: 'كم مرة في اليوم يصلي المسلم؟', options: ['3 مرات', '4 مرات', '5 مرات', '6 مرات'], answer: 2 },
+    { id: 1, question: 'ماذا يقول المسلم عند إلقاء التحية؟', options: ['الحمد لله', 'السلام عليكم', 'أستغفر الله', 'لا إله إلا الله'], answer: 1 },
+    { id: 2, question: 'كم مرة في اليوم يصلي المسلم الفرائض؟', options: ['3 مرات', '4 مرات', '5 مرات', '6 مرات'], answer: 2 },
     { id: 3, question: 'ما هو اسم كتاب الله الذي أنزل على محمد ﷺ؟', options: ['التوراة', 'الإنجيل', 'الزبور', 'القرآن'], answer: 3 },
     { id: 4, question: 'من هو نبي الله الذي أرسل إلى قوم عاد؟', options: ['نوح عليه السلام', 'هود عليه السلام', 'صالح عليه السلام', 'إبراهيم عليه السلام'], answer: 1 },
-    { id: 5, question: 'ما هو الشهر الذي يصام فيه المسلمون؟', options: ['رمضان', 'شوال', 'ذو الحجة', 'محرم'], answer: 0 },
+    { id: 5, question: 'ما هو الشهر الذي يصوم فيه المسلمون؟', options: ['رمضان', 'شوال', 'ذو الحجة', 'محرم'], answer: 0 },
   ],
   2: [
-    { id: 1, question: 'ما هي السورة الأولى في القرآن؟', options: ['سورة الفاتحة', 'سورة البقرة', 'سورة آل عمران', 'سورة النساء'], answer: 0 },
-    { id: 2, question: 'كم يبلغ عدد السور في القرآن؟', options: ['112 سورة', '113 سورة', '114 سورة', '115 سورة'], answer: 2 },
-    { id: 3, question: 'ما هو اسم سورة الفاتحة بالعربية؟', options: ['النور', 'الرحمن', 'الفاتحة', 'الخالدين'], answer: 2 },
-    { id: 4, question: 'ما هي السورة التي تُقرأ في كل ركعة؟', options: ['البقرة', 'الأنعام', 'الفتحة', 'المرسلات'], answer: 2 },
-    { id: 5, question: 'ما هو اسم الوحي الذي أنزل إلى النبي ﷺ؟', options: ['الروح القدس', 'جبريل عليه السلام', 'القرآن', 'الوحي'], answer: 2 },
+    { id: 1, question: 'ما هي السورة الأولى في القرآن الكريم؟', options: ['سورة الفاتحة', 'سورة البقرة', 'سورة آل عمران', 'سورة النساء'], answer: 0 },
+    { id: 2, question: 'كم يبلغ عدد السور في القرآن الكريم؟', options: ['112 سورة', '113 سورة', '114 سورة', '115 سورة'], answer: 2 },
+    { id: 3, question: 'بماذا تُسمى سورة الفاتحة؟', options: ['النور', 'أم الكتاب', 'الحاقة', 'النجم'], answer: 1 },
+    { id: 4, question: 'ما هي السورة التي تُقرأ في كل ركعة؟', options: ['البقرة', 'الأنعام', 'الفاتحة', 'المرسلات'], answer: 2 },
+    { id: 5, question: 'من هو المَلَك الذي نزل بالوحي على النبي ﷺ؟', options: ['ميكائيل عليه السلام', 'جبريل عليه السلام', 'إسرافيل عليه السلام', 'رضوان عليه السلام'], answer: 1 },
   ],
   3: [
     { id: 1, question: 'من هو أول الأنبياء؟', options: ['آدم عليه السلام', 'نوح عليه السلام', 'إبراهيم عليه السلام', 'موسى عليه السلام'], answer: 0 },
     { id: 2, question: 'من هو النبي الذي بنى الكعبة مع إسماعيل عليه السلام؟', options: ['آدم عليه السلام', 'إبراهيم عليه السلام', 'موسى عليه السلام', 'عيسى عليه السلام'], answer: 1 },
-    { id: 3, question: 'ما هي السورة التي تُقول فيها "اللهم صل على محمد"؟', options: ['سورة الفاتحة', 'سورة الإخلاص', 'سورة الأنفال', 'لا توجد في سورة معينة'], answer: 3 },
+    { id: 3, question: 'كم عدد ركعات صلاة المغرب؟', options: ['ركعتان', 'ثلاث ركعات', 'أربع ركعات', 'خمس ركعات'], answer: 1 },
     { id: 4, question: 'ما هو عدد الركعات في صلاة الفجر؟', options: ['ركعتان', 'ثلاث ركعات', 'أربع ركعات', 'خمس ركعات'], answer: 0 },
-    { id: 5, question: 'من هو نبي الله الذي أرسل إلى قوم ثمود؟', options: ['صالح عليه السلام', 'شعيب عليه السلام', ' يونس عليه السلام', 'لوط عليه السلام'], answer: 0 },
+    { id: 5, question: 'من هو نبي الله الذي أرسل إلى قوم ثمود؟', options: ['صالح عليه السلام', 'شعيب عليه السلام', 'يونس عليه السلام', 'لوط عليه السلام'], answer: 0 },
   ],
   4: [
     { id: 1, question: 'أي نبي يلقب بأبي الأنبياء؟', options: ['آدم عليه السلام', 'إبراهيم عليه السلام', 'نوح عليه السلام', 'موسى عليه السلام'], answer: 1 },
     { id: 2, question: 'من هو النبي الذي ألقاه إخوته في البئر؟', options: ['يوسف عليه السلام', 'يحيى عليه السلام', 'يونس عليه السلام', 'عيسى عليه السلام'], answer: 0 },
     { id: 3, question: 'أي نبي ابتلعه الحوت ودعا ربه من بطنه؟', options: ['نوح عليه السلام', 'يونس عليه السلام', 'أيوب عليه السلام', 'داود عليه السلام'], answer: 1 },
-    { id: 4, question: 'من النبي الذي تكلم في المهد صبيا ليبرئ أمه؟', options: ['عيسى عليه السلام', 'يحيى عليه السلام', 'إسماعيل عليه السلام', 'سليمان عليه السلام'], answer: 0 },
-    { id: 5, question: 'من النبي الذي كلم الله تكليما ولقب بـ كليم الله؟', options: ['إبراهيم عليه السلام', 'موسى عليه السلام', 'هارون عليه السلام', 'آدم عليه السلام'], answer: 1 },
+    { id: 4, question: 'من النبي الذي تكلم في المهد صبياً ليبرئ أمه؟', options: ['عيسى عليه السلام', 'يحيى عليه السلام', 'إسماعيل عليه السلام', 'سليمان عليه السلام'], answer: 0 },
+    { id: 5, question: 'من النبي الذي كلم الله تكليماً ولقب بكليم الله؟', options: ['إبراهيم عليه السلام', 'موسى عليه السلام', 'هارون عليه السلام', 'آدم عليه السلام'], answer: 1 },
   ],
   5: [
     { id: 1, question: 'في أي عام ولد النبي محمد ﷺ؟', options: ['عام الفيل', 'عام الحزن', 'عام الوفود', 'عام الخندق'], answer: 0 },
@@ -42,22 +43,24 @@ const QUIZ_QUESTIONS = {
     { id: 5, question: 'بماذا كان يلقب النبي في مكة قبل النبوة؟', options: ['الصادق الأمين', 'الكريم', 'الشجاع', 'الحكيم'], answer: 0 },
   ],
   6: [
-    { id: 1, question: 'ما هو زوج النبي ﷺ الذي يُعرف بالصديقة؟', options: ['خديجة بنت خويلد', 'عائشة بنت أبي بكر', 'حفصة بنت عمر', 'فاطمة بنت محمد'], answer: 1 },
-    { id: 2, question: 'ما هي الغزوة التي مر فيها النبي ﷺ من بعد مكة؟', options: ['غزوة تبوك', 'غزوة خيبر', 'فتح مكة', 'غزوة بدر'], answer: 2 },
+    { id: 1, question: 'من هي زوجة النبي ﷺ التي لُقبت بالصديقة؟', options: ['خديجة بنت خويلد', 'عائشة بنت أبي بكر', 'حفصة بنت عمر', 'أم سلمة'], answer: 1 },
+    { id: 2, question: 'ما هي الغزوة التي فتح فيها المسلمون مكة المكرمة؟', options: ['غزوة تبوك', 'غزوة خيبر', 'فتح مكة', 'غزوة بدر'], answer: 2 },
     { id: 3, question: 'من هو أول الخلفاء الراشدين؟', options: ['عمر بن الخطاب', 'عثمان بن عفان', 'أبو بكر الصديق', 'علي بن أبي طالب'], answer: 2 },
-    { id: 4, question: 'ما هو اسم أمهات المؤمنين التي يُعرفن بصفة "أمّ الفقراء"؟', options: ['عائشة', 'خديجة', 'ميمونة', 'زينب بنت جحش'], answer: 0 },
+    { id: 4, question: 'من هي أم المؤمنين التي لُقبت بأم المساكين؟', options: ['زينب بنت خزيمة', 'عائشة بنت أبي بكر', 'ميمونة بنت الحارث', 'جويرية بنت الحارث'], answer: 0 },
     { id: 5, question: 'ما هي السورة التي نزلت في ليلة القدر؟', options: ['سورة القدر', 'سورة الليل', 'سورة الضحى', 'سورة الشرح'], answer: 0 },
   ],
 };
 
 const playSound = (type) => {
   try {
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    const audioCtx = new AudioCtx();
     const osc = audioCtx.createOscillator();
     const gain = audioCtx.createGain();
     osc.connect(gain);
     gain.connect(audioCtx.destination);
-    
+
     if (type === 'correct') {
       osc.type = 'triangle';
       osc.frequency.setValueAtTime(587.33, audioCtx.currentTime);
@@ -83,18 +86,14 @@ const playSound = (type) => {
       osc.frequency.setValueAtTime(1046.50, now + 0.36);
       osc.stop(now + 0.7);
     }
-  } catch (e) {}
+  } catch {
+    // Ignore audio context restrictions
+  }
 };
 
 export default function Game() {
   const { t } = useTranslation();
-  const [userStats, setUserStats] = useState(() => {
-    try {
-      const saved = localStorage.getItem('mizan_user_stats');
-      if (saved) return JSON.parse(saved);
-    } catch (e) {}
-    return { points: 2450, streak: 12, level: 1 };
-  });
+  const [userStats, setUserStats] = useState(() => getUserStats());
 
   const [activeLevel, setActiveLevel] = useState(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -106,14 +105,9 @@ export default function Game() {
   const [showConfetti, setShowConfetti] = useState(false);
 
   useEffect(() => {
-    const handleSync = () => {
-      try {
-        const saved = localStorage.getItem('mizan_user_stats');
-        if (saved) setUserStats(JSON.parse(saved));
-      } catch (e) {}
-    };
-    window.addEventListener('mizan_stats_updated', handleSync);
-    return () => window.removeEventListener('mizan_stats_updated', handleSync);
+    const handleSync = () => setUserStats(getUserStats());
+    window.addEventListener(STATS_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(STATS_UPDATED_EVENT, handleSync);
   }, []);
 
   const handleStartQuiz = (level) => {
@@ -137,7 +131,7 @@ export default function Game() {
     if (selectedIdx === null || submitted) return;
     const questions = QUIZ_QUESTIONS[activeLevel];
     const isCorrect = selectedIdx === questions[currentIdx].answer;
-    
+
     if (isCorrect) {
       setScore(prev => prev + 1);
       playSound('correct');
@@ -157,44 +151,30 @@ export default function Game() {
       setSubmitted(false);
     } else {
       setFinished(true);
-      const finalScore = score + (selectedIdx === questions[currentIdx].answer ? 1 : 0);
-      const isPass = finalScore >= 4;
+      const isPass = score >= 4;
 
       if (isPass) {
         playSound('victory');
         setShowConfetti(true);
-        
-        try {
-          const stats = JSON.parse(localStorage.getItem('mizan_user_stats') || '{}');
-          if (!stats.points) stats.points = 2450;
-          if (!stats.streak) stats.streak = 12;
-          if (!stats.level) stats.level = 1;
-          
-          let pointsGained = 150;
-          if (activeLevel === stats.level) {
-            stats.level = Math.min(stats.level + 1, 6);
-            pointsGained += 250;
-          } else if (activeLevel === stats.level) {
-            pointsGained += 300;
-          }
-          
-          stats.points += pointsGained;
-          stats.streak += 1;
-          
-          localStorage.setItem('mizan_user_stats', JSON.stringify(stats));
-          setUserStats(stats);
-          window.dispatchEvent(new Event('mizan_stats_updated'));
-        } catch (e) {}
+
+        const nextStats = updateUserStats(stats => {
+          const currentLevel = stats.level ?? 1;
+          const isNewUnlock = activeLevel === currentLevel;
+          const pointsGained = isNewUnlock ? 400 : 150;
+          return {
+            ...stats,
+            level: isNewUnlock ? Math.min(currentLevel + 1, 6) : currentLevel,
+            points: (stats.points ?? 0) + pointsGained
+          };
+        });
+        setUserStats(nextStats);
       }
     }
   };
 
   const handleResetLevelProgress = () => {
-    if (window.confirm(t('app.home') ? 'هل تريد إعادة تعيين جميع بيانات اللعبة والبدء من جديد؟' : 'Are you sure you want to reset all progress and start over?')) {
-      const initial = { points: 2450, streak: 12, level: 1 };
-      localStorage.setItem('mizan_user_stats', JSON.stringify(initial));
-      setUserStats(initial);
-      window.dispatchEvent(new Event('mizan_stats_updated'));
+    if (window.confirm(t('learning.confirm_reset'))) {
+      setUserStats(resetAllProgress());
     }
   };
 
@@ -207,15 +187,15 @@ export default function Game() {
         {showConfetti && (
           <div className={styles.confettiContainer}>
             {Array.from({ length: 40 }).map((_, i) => (
-              <div 
-                key={i} 
-                className={styles.confettiPiece} 
+              <div
+                key={i}
+                className={styles.confettiPiece}
                 style={{
-                  left: `${Math.random() * 100}%`,
-                  top: `-${Math.random() * 50}px`,
-                  backgroundColor: ['#C8A96B', '#0F5C4D', '#136F63', '#7FAF9A'][Math.floor(Math.random() * 4)],
-                  animationDelay: `${Math.random() * 3}s`,
-                  transform: `rotate(${Math.random() * 360}deg)`
+                  left: `${(i * 2.5) % 100}%`,
+                  top: `-${(i % 5) * 10}px`,
+                  backgroundColor: ['#C8A96B', '#0F5C4D', '#136F63', '#7FAF9A'][i % 4],
+                  animationDelay: `${(i % 6) * 0.4}s`,
+                  transform: `rotate(${(i * 37) % 360}deg)`
                 }}
               />
             ))}
@@ -223,19 +203,19 @@ export default function Game() {
         )}
 
         <button className={styles.backButton} onClick={() => setActiveLevel(null)}>
-          <ChevronRight size={20} /> {t('app.home') ? 'العودة إلى مسار التعلم' : 'Back to Learning Path'}
+          <ChevronRight size={20} /> {t('learning.back_to_path')}
         </button>
 
         {!finished ? (
           <Card className={styles.quizCard}>
             <div className={styles.cardHeader}>
               <span className={styles.levelTag}>
-                {t('learning.question').replace('{{current}}', currentIdx + 1).replace('{{total}}', questions.length)}
+                {t('learning.question', { current: currentIdx + 1, total: questions.length })}
               </span>
               <div className={styles.progressBar}>
-                <div 
-                  className={styles.progressFill} 
-                  style={{ width: `${((currentIdx) / questions.length) * 100}%` }}
+                <div
+                  className={styles.progressFill}
+                  style={{ width: `${(currentIdx / questions.length) * 100}%` }}
                 />
               </div>
             </div>
@@ -260,7 +240,7 @@ export default function Game() {
                 }
 
                 return (
-                  <button 
+                  <button
                     key={idx}
                     className={btnClass}
                     onClick={() => handleSelectOption(idx)}
@@ -277,9 +257,9 @@ export default function Game() {
               <div>
                 <div className={`${styles.feedbackBox} ${selectedIdx === questionObj.answer ? styles.correctFeedback : styles.incorrectFeedback}`}>
                   {selectedIdx === questionObj.answer ? (
-                    <span>{t('app.home') ? '✓ الله أكبر! إجابة صحيحة. (+10 نقاط)' : '✓ Correct Answer! (+10 points)'}</span>
+                    <span>{t('learning.correct')}</span>
                   ) : (
-                    <span>{t('app.home') ? `✗ إجابة خاطئة. الإجابة الصحيحة هي "${questionObj.options[questionObj.answer]}".` : `✗ Wrong Answer. Correct answer is "${questionObj.options[questionObj.answer]}".`}</span>
+                    <span>{t('learning.wrong_with_answer', { answer: questionObj.options[questionObj.answer] })}</span>
                   )}
                 </div>
 
@@ -293,8 +273,8 @@ export default function Game() {
 
             {!submitted && (
               <div className="mt-4">
-                <Button 
-                  variant="primary" 
+                <Button
+                  variant="primary"
                   className="w-full"
                   disabled={selectedIdx === null}
                   onClick={handleSubmitAnswer}
@@ -309,9 +289,13 @@ export default function Game() {
             <div className={styles.resultsContainer}>
               <Trophy size={64} className={styles.iconStar} style={{ animation: 'bounce 2s infinite' }} />
               <div>
-                <h3 className={styles.resultTitle}>{t('learning.passed').replace('{{level}}', activeLevel)}</h3>
+                <h3 className={styles.resultTitle}>
+                  {score >= 4
+                    ? t('learning.passed', { level: activeLevel })
+                    : t('learning.failed_title', { level: activeLevel })}
+                </h3>
                 <p className={styles.resultSub}>
-                  {t('learning.score').replace('{{score}}', score).replace('{{total}}', questions.length)}
+                  {t('learning.score', { score, total: questions.length })}
                 </p>
               </div>
 
@@ -321,23 +305,23 @@ export default function Game() {
 
               <div className={styles.answersReview}>
                 {history.map((correct, i) => (
-                  <div 
-                    key={i} 
-                    className={`${styles.reviewDot} ${correct ? styles.correct : styles.wrong}`} 
-                    title={t('learning.question').replace('{{current}}', i + 1).replace('{{total}}', '')}
+                  <div
+                    key={i}
+                    className={`${styles.reviewDot} ${correct ? styles.correct : styles.wrong}`}
+                    title={t('learning.question', { current: i + 1, total: questions.length })}
                   />
                 ))}
               </div>
 
               {score >= 4 ? (
                 <div className={styles.resultMessage}>
-                  <p className={styles.successMsg}>{t('app.home') ? 'ما شاء الله! لقد اجتزت التحدي بنجاح!' : 'MashaAllah! You passed the challenge successfully!'}</p>
-                  <p className={styles.bonusMsg}>{t('app.home') ? 'تمت إضافة نقاط المكافأة وازدياد عدد أيام المواظبة.' : 'Bonus points have been added!'}</p>
+                  <p className={styles.successMsg}>{t('learning.success')}</p>
+                  <p className={styles.bonusMsg}>{t('learning.bonus_msg')}</p>
                 </div>
               ) : (
                 <div className={styles.resultMessage}>
-                  <p className={styles.failMsg}>{t('app.home') ? 'استمر في طلب العلم!' : 'Keep seeking knowledge!'}</p>
-                  <p className={styles.bonusMsg}>{t('app.home') ? 'تحتاج للإجابة على 4 أسئلة صحيحة على الأقل (80%) لاجتياز التحدي.' : 'You need at least 4 correct answers (80%) to pass.'}</p>
+                  <p className={styles.failMsg}>{t('learning.fail')}</p>
+                  <p className={styles.bonusMsg}>{t('learning.fail_requirement')}</p>
                 </div>
               )}
 
@@ -367,14 +351,14 @@ export default function Game() {
         <div className={styles.statsRow}>
           <div className={styles.statBadge}>
             <Zap size={16} className={styles.iconFire} />
-            <span>{userStats.streak} {t('app.home') ? 'أيام مواظبة' : 'day streak'}</span>
+            <span>{t('learning.streak', { count: userStats.streak })}</span>
           </div>
           <div className={styles.statBadge}>
             <Star size={16} className={styles.iconStar} />
-            <span>{userStats.points.toLocaleString()} {t('app.home') ? 'نقطة' : 'points'}</span>
+            <span>{t('learning.points', { count: userStats.points.toLocaleString() })}</span>
           </div>
-          <button className={styles.resetBtn} onClick={handleResetLevelProgress} title={t('app.home') ? 'إعادة تعيين التقدم' : 'Reset progress'}>
-            {t('app.home') ? 'إعادة تعيين' : 'Reset'}
+          <button className={styles.resetBtn} onClick={handleResetLevelProgress} title={t('learning.reset')}>
+            {t('learning.reset')}
           </button>
         </div>
       </div>
@@ -383,21 +367,14 @@ export default function Game() {
         {[1, 2, 3, 4, 5, 6].map(level => {
           const isUnlocked = level <= userStats.level;
           const isCurrent = level === userStats.level;
-          const levelTitle = t('app.home') ? `مستوى ${level}` : `Level ${level}`;
-          const levelDesc = [
-            t('app.home') ? 'أساسيات الإسلام' : 'Basics of Islam',
-            t('app.home') ? 'القرآن الكريم' : 'Holy Quran',
-            t('app.home') ? 'قصص الأنبياء' : 'Stories of Prophets',
-            t('app.home') ? 'الأنبياء عليهم السلام' : 'Prophets of Allah',
-            t('app.home') ? 'السيرة النبوية' : 'Seerah of Prophet',
-            t('app.home') ? 'العلم الإسلامي' : 'Islamic Knowledge'
-          ][level - 1];
+          const levelTitle = t('learning.level', { level });
+          const levelDesc = t(`learning.levels.${level}`);
 
           return (
             <React.Fragment key={level}>
               <div className={styles.pathNode}>
                 <div className={`${styles.nodeCircle} ${isUnlocked ? styles.activeNode : styles.lockedNode}`}>
-                  {isUnlocked ? <Star size={24} fill={isCurrent ? "currentColor" : "none"} /> : <Target size={24} />}
+                  {isUnlocked ? <Star size={24} fill={isCurrent ? 'currentColor' : 'none'} /> : <Target size={24} />}
                 </div>
                 <Card className={`${styles.levelCard} ${!isUnlocked ? styles.lockedCard : ''}`}>
                   <div className={styles.cardHeaderInfo}>
@@ -408,12 +385,12 @@ export default function Game() {
                     <div>
                       <div className="mt-4">
                         <Button variant="primary" className="w-full" onClick={() => handleStartQuiz(level)}>
-                          {userStats.level > level ? t('learning.retakeQuiz') : t('learning.startQuiz')}
+                          {userStats.level > level ? t('learning.retake_quiz') : t('learning.start_quiz')}
                         </Button>
                       </div>
                     </div>
                   ) : (
-                    <p className={styles.lockedDesc}>{t('learning.lockedMsg')}</p>
+                    <p className={styles.lockedDesc}>{t('learning.locked_msg')}</p>
                   )}
                 </Card>
               </div>

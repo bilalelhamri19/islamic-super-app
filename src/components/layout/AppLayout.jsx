@@ -1,37 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookOpen, Trophy, Settings, LogIn, LogOut, Sun, Moon, Languages, Heart, ScrollText, Bell, BellOff, VolumeX, User } from 'lucide-react';
+import { Home, BookOpen, Trophy, Sun, Moon, Heart, ScrollText, Bell, BellOff, VolumeX, User, Compass } from 'lucide-react';
 import styles from './AppLayout.module.css';
-import { usePrayerTimes } from '../../hooks/usePrayerTimes';
+import { usePrayerContext } from '../../context/prayerContext';
 import { useAdhanPlayer } from '../../hooks/useAdhanPlayer';
+import { getUserStats, STATS_UPDATED_EVENT } from '../../lib/stats';
 
 export function AppLayout() {
-  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  
-  const [user, setUser] = useState(() => {
-    try {
-      const saved = localStorage.getItem('mizan_auth_user');
-      return saved ? JSON.parse(saved) : null;
-    } catch (e) {
-      return null;
-    }
-  });
 
+  const [stats, setStats] = useState(() => getUserStats());
 
-  const [stats, setStats] = useState(() => {
-    try {
-      const saved = localStorage.getItem('mizan_user_stats');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        return { level: parsed.level || 4, points: parsed.points || 2450 };
-      }
-    } catch (e) {}
-    return { level: 4, points: 2450 };
-  });
-
-  const { prayers } = usePrayerTimes();
+  const { prayers } = usePrayerContext();
   const { isPlaying, activePrayer, stopAdhan, requestPermission, permission } = useAdhanPlayer(prayers);
 
   const [isDarkMode, setIsDarkMode] = useState(() => {
@@ -50,16 +31,10 @@ export function AppLayout() {
 
   useEffect(() => {
     const handleSync = () => {
-      try {
-        const saved = localStorage.getItem('mizan_user_stats');
-        if (saved) {
-          const parsed = JSON.parse(saved);
-          setStats({ level: parsed.level || 4, points: parsed.points || 2450 });
-        }
-      } catch (e) {}
+      setStats(getUserStats());
     };
-    window.addEventListener('mizan_stats_updated', handleSync);
-    return () => window.removeEventListener('mizan_stats_updated', handleSync);
+    window.addEventListener(STATS_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(STATS_UPDATED_EVENT, handleSync);
   }, []);
 
   useEffect(() => {
@@ -67,37 +42,15 @@ export function AppLayout() {
     document.documentElement.lang = i18n.language;
   }, [i18n, i18n.language]);
 
-  // Listen for user changes (after login/logout)
-  useEffect(() => {
-    const handleUserChange = () => {
-      try {
-        const saved = localStorage.getItem('mizan_auth_user');
-        setUser(saved ? JSON.parse(saved) : null);
-      } catch (e) {
-        setUser(null);
-      }
-    };
-    window.addEventListener('mizan_stats_updated', handleUserChange);
-    return () => window.removeEventListener('mizan_stats_updated', handleUserChange);
-  }, []);
-
-  const allNavItems = [
+  const navItems = [
     { name: t('app.home'), path: '/', icon: <Home size={22} /> },
     { name: t('app.quran'), path: '/quran', icon: <BookOpen size={22} /> },
-    { name: t('app.adhkar') || 'الأذكار', path: '/adhkar', icon: <Sun size={22} /> },
-    { name: t('app.names') || 'أسماء الله', path: '/names', icon: <ScrollText size={22} /> },
-    { name: t('app.tasbeeh') || 'المسبحة', path: '/tasbeeh', icon: <Heart size={22} /> },
+    { name: t('app.adhkar'), path: '/adhkar', icon: <Sun size={22} /> },
+    { name: t('app.qibla'), path: '/qibla', icon: <Compass size={22} /> },
+    { name: t('app.names'), path: '/names', icon: <ScrollText size={22} /> },
+    { name: t('app.tasbeeh'), path: '/tasbeeh', icon: <Heart size={22} /> },
     { name: t('app.learning'), path: '/game', icon: <Trophy size={22} /> },
-    { name: t('app.admin'), path: '/admin', icon: <Settings size={22} />, adminOnly: true },
   ];
-
-  const navItems = allNavItems.filter(item => !item.adminOnly || user?.isAdmin);
-
-  const handleLogout = () => {
-    localStorage.removeItem('mizan_auth_user');
-    setUser(null);
-    navigate('/');
-  };
 
   return (
     <div className={styles.layout}>
@@ -115,6 +68,7 @@ export function AppLayout() {
             <NavLink
               key={item.path}
               to={item.path}
+              end={item.path === '/'}
               className={({ isActive }) =>
                 isActive ? `${styles.navItem} ${styles.active}` : styles.navItem
               }
@@ -127,21 +81,14 @@ export function AppLayout() {
 
         <div className={styles.bottomSection}>
           <NavLink to="/profile" className={styles.profile}>
-            <div className={styles.avatar}>
-              {user?.isAdmin ? 'A' : '☪'}
-            </div>
+            <div className={styles.avatar}>☪</div>
             <div className={styles.userInfo}>
-              <span className={styles.userName}>{user?.name || user?.email || t('app.guest')}</span>
-              <span className={styles.userStatus}>{t('app.level')} {stats.level} {t('app.seeker')}</span>
+              <span className={styles.userName}>{t('app.seeker')}</span>
+              <span className={styles.userStatus}>
+                {t('app.level')} {stats.level} • {stats.points.toLocaleString()}
+              </span>
             </div>
           </NavLink>
-
-          {user && (
-            <button className={styles.logoutBtn} onClick={handleLogout} title={t('app.logout')}>
-              <LogOut size={16} />
-              {t('app.logout')}
-            </button>
-          )}
         </div>
       </aside>
 
@@ -150,23 +97,23 @@ export function AppLayout() {
         <div className={styles.header}>
           <div className={styles.welcome}>
             <p className="text-small">{t('app.greeting')}</p>
-            <h2 className="heading-md">{user?.name || user?.email || (user?.isAdmin ? t('app.admin') : t('app.guest'))}</h2>
+            <h2 className="heading-md">{t('app.seeker')}</h2>
           </div>
           <div className={styles.actions}>
-            {permission !== 'granted' && (
-              <button 
-                className={styles.themeToggle} 
+            {permission !== 'granted' && permission !== 'unsupported' && (
+              <button
+                className={styles.themeToggle}
                 onClick={requestPermission}
-                title="تفعيل الإشعارات للأذان"
+                title={t('app.enable_adhan_notifications')}
                 style={{ color: 'var(--accent-gold)' }}
               >
                 <BellOff size={20} />
               </button>
             )}
             {permission === 'granted' && (
-              <button 
-                className={styles.themeToggle} 
-                title="إشعارات الأذان مفعلة"
+              <button
+                className={styles.themeToggle}
+                title={t('app.adhan_notifications_enabled')}
                 style={{ color: 'var(--primary-emerald)', cursor: 'default' }}
               >
                 <Bell size={20} />
@@ -175,8 +122,8 @@ export function AppLayout() {
             <NavLink to="/profile" className={styles.themeToggle} title={t('app.profile')}>
               <User size={20} />
             </NavLink>
-            <button 
-              className={styles.themeToggle} 
+            <button
+              className={styles.themeToggle}
               onClick={() => setIsDarkMode(!isDarkMode)}
               title={isDarkMode ? t('app.light_mode') : t('app.dark_mode')}
             >
@@ -195,6 +142,7 @@ export function AppLayout() {
           <NavLink
             key={item.path}
             to={item.path}
+            end={item.path === '/'}
             className={({ isActive }) =>
               isActive ? `${styles.mobileNavItem} ${styles.active}` : styles.mobileNavItem
             }
@@ -204,6 +152,7 @@ export function AppLayout() {
           </NavLink>
         ))}
       </nav>
+
       {/* Adhan Modal overlay */}
       {isPlaying && (
         <div className={styles.adhanOverlay}>
@@ -211,11 +160,11 @@ export function AppLayout() {
             <div className={styles.adhanIconWrapper}>
               <Bell size={40} className={styles.pulseIcon} />
             </div>
-            <h2 className={styles.adhanTitle}>حان الآن موعد الأذان</h2>
-            <p className={styles.adhanSub}>صلاة {activePrayer}</p>
+            <h2 className={styles.adhanTitle}>{t('app.adhan_time_title')}</h2>
+            <p className={styles.adhanSub}>{t('app.adhan_prayer_prefix')} {activePrayer}</p>
             <button className={styles.stopAdhanBtn} onClick={stopAdhan}>
               <VolumeX size={20} />
-              إيقاف الصوت
+              {t('app.stop_audio')}
             </button>
           </div>
         </div>

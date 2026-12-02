@@ -1,4 +1,4 @@
-import React from 'react';
+import { useTranslation } from 'react-i18next';
 import styles from './Names.module.css';
 
 const NAMES_OF_ALLAH = [
@@ -104,13 +104,15 @@ const NAMES_OF_ALLAH = [
 ];
 
 export default function Names() {
+  const { t } = useTranslation();
+
   return (
     <div className={styles.container}>
       <div className={styles.pageHeader}>
         <div>
-          <p className={styles.pageLabel}>معرفة الله</p>
-          <h2 className={styles.pageTitle}>أسماء الله الحسنى</h2>
-          <p className={styles.pageSub}>قال رسول الله ﷺ: «إن لله تسعة وتسعين اسماً من أحصاها دخل الجنة».</p>
+          <p className={styles.pageLabel}>{t('names.label')}</p>
+          <h2 className={styles.pageTitle}>{t('names.title')}</h2>
+          <p className={styles.pageSub}>{t('names.subtitle')}</p>
         </div>
       </div>
 

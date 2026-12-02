@@ -1,4 +1,4 @@
-const http = require('https');
+import https from 'node:https';
 
 const reciters = [
   { id: 'afs', url: 'https://server8.mp3quran.net/afs/001.mp3' },
@@ -17,7 +17,7 @@ const reciters = [
 
 async function checkUrl(r) {
   return new Promise((resolve) => {
-    http.request(r.url, { method: 'HEAD' }, (res) => {
+    https.request(r.url, { method: 'HEAD' }, (res) => {
       resolve({ id: r.id, status: res.statusCode, url: r.url });
     }).on('error', () => {
       resolve({ id: r.id, status: 'error', url: r.url });

@@ -1,66 +1,59 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { User, Settings, Trophy, Star, LogOut } from 'lucide-react';
+import { Settings, Trophy, Star, BookOpen, RotateCcw } from 'lucide-react';
+import {
+  getUserStats,
+  getChallengeTarget,
+  setChallengeTarget,
+  resetAllProgress,
+  STATS_UPDATED_EVENT
+} from '../lib/stats';
 import styles from './Profile.module.css';
 
 export default function Profile() {
-  const navigate = useNavigate();
   const { t, i18n } = useTranslation();
-  const [user, setUser] = useState(null);
-  const [stats, setStats] = useState({
-    points: 0,
-    streak: 0,
-    level: 1,
-    totalAyahs: 0,
-    totalAdhkar: 0
-  });
+  const [stats, setStats] = useState(() => getUserStats());
+  const [dailyTarget, setDailyTarget] = useState(() => getChallengeTarget());
 
   useEffect(() => {
-    try {
-      const savedUser = localStorage.getItem('mizan_auth_user');
-      if (savedUser) setUser(JSON.parse(savedUser));
-
-      const savedStats = localStorage.getItem('mizan_user_stats');
-      if (savedStats) {
-        const parsed = JSON.parse(savedStats);
-        setStats({
-          points: parsed.points || 0,
-          streak: parsed.streak || 0,
-          level: parsed.level || 1,
-          totalAyahs: parsed.totalAyahs || 0,
-          totalAdhkar: parsed.totalAdhkar || 0
-        });
-      }
-    } catch (e) {
-      console.error(e);
-    }
+    const handleSync = () => setStats(getUserStats());
+    window.addEventListener(STATS_UPDATED_EVENT, handleSync);
+    return () => window.removeEventListener(STATS_UPDATED_EVENT, handleSync);
   }, []);
 
-  const handleLogout = () => {
-    localStorage.removeItem('mizan_auth_user');
-    window.dispatchEvent(new Event('mizan_stats_updated'));
-    navigate('/');
+  const handleTargetChange = (nextVal) => {
+    const saved = setChallengeTarget(nextVal);
+    setDailyTarget(saved);
   };
+
+  const handleReset = () => {
+    if (window.confirm(t('profile.confirm_reset'))) {
+      setStats(resetAllProgress());
+    }
+  };
+
+  const streakUnit = i18n.language.startsWith('ar')
+    ? stats.streak === 1 ? 'يوم' : 'أيام'
+    : stats.streak === 1 ? 'day' : 'days';
 
   return (
     <div className={styles.container}>
       <div className={styles.header}>
         <div>
           <p className={styles.label}>{t('profile.title')}</p>
-          <h1 className={styles.title}>{user?.name || user?.email || t('app.guest')}</h1>
+          <h1 className={styles.title}>{t('app.seeker')}</h1>
         </div>
-        <Button variant="secondary" onClick={handleLogout} className={styles.logoutBtn}>
-          <LogOut size={18} />
-          {t('app.logout')}
+        <Button variant="secondary" onClick={handleReset} className={styles.logoutBtn}>
+          <RotateCcw size={18} />
+          {t('profile.reset_progress')}
         </Button>
       </div>
 
       <div className={styles.statsGrid}>
         <Card className={styles.statCard}>
-          <div className={styles.iconWrapper} style={{ background: 'var(--primary-emerald-light)' }}>
+          <div className={styles.iconWrapper} style={{ background: 'var(--primary-light)' }}>
             <Trophy size={24} style={{ color: 'var(--primary-emerald)' }} />
           </div>
           <div className={styles.statContent}>
@@ -70,7 +63,7 @@ export default function Profile() {
         </Card>
 
         <Card className={styles.statCard}>
-          <div className={styles.iconWrapper} style={{ background: 'rgba(200,169,107,0.1)' }}>
+          <div className={styles.iconWrapper} style={{ background: 'rgba(217, 119, 6, 0.12)' }}>
             <Star size={24} style={{ color: 'var(--accent-gold)' }} />
           </div>
           <div className={styles.statContent}>
@@ -80,12 +73,12 @@ export default function Profile() {
         </Card>
 
         <Card className={styles.statCard}>
-          <div className={styles.iconWrapper} style={{ background: 'rgba(59,130,246,0.1)' }}>
+          <div className={styles.iconWrapper} style={{ background: 'rgba(59, 130, 246, 0.12)' }}>
             <span style={{ fontSize: '1.5rem' }}>🔥</span>
           </div>
           <div className={styles.statContent}>
             <p className={styles.statLabel}>{t('profile.streak')}</p>
-            <h3 className={styles.statValue}>{stats.streak} {stats.streak === 1 ? 'يوم' : 'أيام'}</h3>
+            <h3 className={styles.statValue}>{stats.streak} {streakUnit}</h3>
           </div>
         </Card>
       </div>
@@ -93,12 +86,16 @@ export default function Profile() {
       <div className={styles.sections}>
         <Card className={styles.sectionCard}>
           <div className={styles.sectionHeader}>
-            <div className={styles.sectionIcon}><User size={20} /></div>
-            <h3 className={styles.sectionTitle}>{t('profile.user_info')}</h3>
+            <div className={styles.sectionIcon}><BookOpen size={20} /></div>
+            <h3 className={styles.sectionTitle}>{t('profile.stats')}</h3>
           </div>
           <div className={styles.infoRow}>
-            <span className={styles.infoLabel}>{t('auth.email')}</span>
-            <span className={styles.infoValue}>{user?.email || '-'}</span>
+            <span className={styles.infoLabel}>{t('profile.total_ayahs')}</span>
+            <span className={styles.infoValue}>{stats.totalAyahs}</span>
+          </div>
+          <div className={styles.infoRow}>
+            <span className={styles.infoLabel}>{t('profile.total_adhkar')}</span>
+            <span className={styles.infoValue}>{stats.totalAdhkar}</span>
           </div>
         </Card>
 
@@ -110,14 +107,38 @@ export default function Profile() {
           <div className={styles.settingItem}>
             <span>{t('profile.language')}</span>
             <div className={styles.langSwitch}>
-              <button 
-                className={`${styles.langBtn} ${i18n.language.startsWith('ar') ? styles.langBtnActive : ''}`} 
+              <button
+                className={`${styles.langBtn} ${i18n.language.startsWith('ar') ? styles.langBtnActive : ''}`}
                 onClick={() => i18n.changeLanguage('ar')}
               >العربية</button>
-              <button 
-                className={`${styles.langBtn} ${!i18n.language.startsWith('ar') ? styles.langBtnActive : ''}`} 
+              <button
+                className={`${styles.langBtn} ${!i18n.language.startsWith('ar') ? styles.langBtnActive : ''}`}
                 onClick={() => i18n.changeLanguage('en')}
               >English</button>
+            </div>
+          </div>
+
+          <div className={styles.settingItem}>
+            <span>{t('profile.daily_goal')}</span>
+            <div className={styles.targetControl}>
+              <button
+                type="button"
+                className={styles.targetStepBtn}
+                onClick={() => handleTargetChange(Math.max(1, dailyTarget - 1))}
+              >−</button>
+              <input
+                type="number"
+                min="1"
+                max="100"
+                value={dailyTarget}
+                onChange={(e) => handleTargetChange(e.target.value)}
+                className={styles.targetInput}
+              />
+              <button
+                type="button"
+                className={styles.targetStepBtn}
+                onClick={() => handleTargetChange(Math.min(100, dailyTarget + 1))}
+              >+</button>
             </div>
           </div>
         </Card>

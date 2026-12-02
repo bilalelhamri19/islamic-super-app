@@ -13,7 +13,7 @@ i18n
       en: { translation: enTranslation },
       ar: { translation: arTranslation }
     },
-    fallbackLng: 'en',
+    fallbackLng: 'ar',
     interpolation: {
       escapeValue: false // React already escapes by default
     }

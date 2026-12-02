@@ -27,11 +27,13 @@
   /* Legacy Mappings for CSS Modules */
   --primary: var(--primary-emerald);
   --primary-light: #E0E7FF;
+  --primary-emerald-light: #E0E7FF;
   --primary-dark: #1E3A8A;
   --gold: var(--accent-gold);
   --border: var(--border-light);
   --text-primary: var(--text-charcoal);
   --text-secondary: var(--text-gray);
+  --text-muted: var(--text-gray);
   --surface-1: var(--white);
   --surface-2: var(--secondary-stone);
 
@@ -61,15 +63,17 @@
 }
 
 [data-theme='dark'] {
-  --secondary-ivory: #0B1F1A;
-  --secondary-sand: #102C25;
-  --secondary-stone: #153930;
+  --secondary-ivory: #0B1220;
+  --secondary-sand: #111B2E;
+  --secondary-stone: #1E293B;
+  --primary-light: rgba(96, 165, 250, 0.16);
+  --primary-emerald-light: rgba(96, 165, 250, 0.16);
   
-  --text-charcoal: #F8F5EF;
-  --text-slate: #D9D4CC;
-  --text-gray: #A8844F;
-  --white: #0A1714;
-  --border-light: #16362E;
+  --text-charcoal: #F8FAFC;
+  --text-slate: #CBD5E1;
+  --text-gray: #94A3B8;
+  --white: #0F172A;
+  --border-light: #1E293B;
 }
 
 * {

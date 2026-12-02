@@ -13,7 +13,8 @@ function formatTimeLeft(ms) {
 
 // Convert HH:MM string to today's Date object
 function timeStringToDate(timeStr) {
-  const [hours, minutes] = timeStr.split(':');
+  const clean = timeStr.split(' ')[0];
+  const [hours, minutes] = clean.split(':');
   const now = new Date();
   now.setHours(parseInt(hours, 10));
   now.setMinutes(parseInt(minutes, 10));

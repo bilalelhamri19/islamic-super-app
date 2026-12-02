@@ -12,7 +12,9 @@ export function useAdhanPlayer(prayerTimes) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [activePrayer, setActivePrayer] = useState(null);
   const audioRef = useRef(null);
-  const [permission, setPermission] = useState(Notification.permission);
+  const [permission, setPermission] = useState(() =>
+    typeof Notification !== 'undefined' ? Notification.permission : 'unsupported'
+  );
 
   // Initialize audio
   useEffect(() => {
@@ -45,10 +47,10 @@ export function useAdhanPlayer(prayerTimes) {
     }
 
     // Send Notification
-    if (Notification.permission === 'granted') {
+    if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       new Notification(`حان الآن موعد أذان ${prayerNameAr}`, {
         body: 'الله أكبر الله أكبر، أجب نداء الصلاة.',
-        icon: '/favicon.ico', // If available
+        icon: '/favicon.png',
       });
     }
   };
@@ -75,8 +77,8 @@ export function useAdhanPlayer(prayerTimes) {
 
       // Check each prayer
       Object.entries(prayerTimes).forEach(([prayer, time]) => {
-        // time is format HH:MM
-        if (time === timeStr) {
+        const cleanTime = time ? time.split(' ')[0] : '';
+        if (cleanTime === timeStr) {
           const playedKey = `mizan_adhan_played_${todayDate}_${prayer}`;
           const hasPlayed = localStorage.getItem(playedKey);
           

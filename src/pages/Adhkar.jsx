@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Card } from '../components/ui/Card';
-import { Button } from '../components/ui/Button';
 import { RefreshCcw, Volume2, VolumeX, RotateCcw, CheckCircle2, Sun, Moon } from 'lucide-react';
+import { updateUserStats } from '../lib/stats';
 import styles from './Adhkar.module.css';
 
 const ADHKAR_DATA = [
@@ -80,8 +79,8 @@ const ADHKAR_DATA = [
   },
   {
     id: 13, type: 'sleep',
-    arabic: 'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَيْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ',
-    translation: 'باسمك ربي وضعت جنبي، وبك أرفعه، فإن أمسيت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين.',
+    arabic: 'بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ',
+    translation: 'باسمك ربي وضعت جنبي، وبك أرفعه، فإن أمسكت نفسي فارحمها، وإن أرسلتها فاحفظها بما تحفظ به عبادك الصالحين.',
     target: 1,
   },
   {
@@ -147,54 +146,54 @@ export default function Adhkar() {
     try {
       const saved = localStorage.getItem('mizan_adhkar_counts');
       if (saved) return JSON.parse(saved);
-    } catch (e) {}
+    } catch {
+      // Ignore malformed data
+    }
     return {};
   });
   const [playingId, setPlayingId] = useState(null);
 
   useEffect(() => {
-    return () => { window.speechSynthesis.cancel(); };
+    return () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    };
   }, []);
 
   const filteredAdhkar = ADHKAR_DATA.filter(a => a.type === activeTab);
   const completedCount = filteredAdhkar.filter(a => (counts[a.id] || 0) >= a.target).length;
 
   const incrementCount = (id, target) => {
-    setCounts(prev => {
-      const current = prev[id] || 0;
-      if (current < target) {
-        const nextCounts = { ...prev, [id]: current + 1 };
-        localStorage.setItem('mizan_adhkar_counts', JSON.stringify(nextCounts));
-        if (current + 1 === target) {
-          try {
-            const stats = JSON.parse(localStorage.getItem('mizan_user_stats') || '{}');
-            stats.points = (stats.points || 2450) + 15;
-            localStorage.setItem('mizan_user_stats', JSON.stringify(stats));
-            window.dispatchEvent(new Event('mizan_stats_updated'));
-          } catch (e) {}
-        }
-        return nextCounts;
-      }
-      return prev;
-    });
+    const current = counts[id] || 0;
+    if (current >= target) return;
+
+    const nextCounts = { ...counts, [id]: current + 1 };
+    setCounts(nextCounts);
+    localStorage.setItem('mizan_adhkar_counts', JSON.stringify(nextCounts));
+
+    if (current + 1 === target) {
+      updateUserStats(stats => ({
+        ...stats,
+        points: (stats.points ?? 0) + 15,
+        totalAdhkar: (stats.totalAdhkar ?? 0) + 1
+      }));
+    }
   };
 
   const resetCount = (id) => {
-    setCounts(prev => {
-      const nextCounts = { ...prev, [id]: 0 };
-      localStorage.setItem('mizan_adhkar_counts', JSON.stringify(nextCounts));
-      return nextCounts;
-    });
+    const nextCounts = { ...counts, [id]: 0 };
+    setCounts(nextCounts);
+    localStorage.setItem('mizan_adhkar_counts', JSON.stringify(nextCounts));
   };
 
   const resetAllCounts = () => {
-    if (window.confirm(t('app.home') ? 'هل تريد إعادة تعيين جميع العدادات؟' : 'Are you sure you want to reset all counters?')) {
+    if (window.confirm(t('adhkar.confirm_reset'))) {
       setCounts({});
       localStorage.setItem('mizan_adhkar_counts', JSON.stringify({}));
     }
   };
 
   const playSpeech = (id, text) => {
+    if (!('speechSynthesis' in window)) return;
     if (playingId === id) {
       window.speechSynthesis.cancel();
       setPlayingId(null);
@@ -222,7 +221,7 @@ export default function Adhkar() {
           <p className={styles.pageLabel}>{t('app.adhkar')}</p>
           <h2 className={styles.pageTitle}>{t('app.adhkar')}</h2>
           <p className={styles.pageSub}>
-            {completedCount} {t('app.home') ? 'من' : 'of'} {filteredAdhkar.length} {t('app.home') ? 'مكتمل' : 'completed'} • {t(`adhkar.${activeTab}`)}
+            {completedCount} {t('adhkar.of')} {filteredAdhkar.length} {t('adhkar.completed')} • {t(`adhkar.${activeTab}`)}
           </p>
         </div>
         <button className={styles.resetAllBtn} onClick={resetAllCounts}>
@@ -304,7 +303,7 @@ export default function Adhkar() {
                   >
                     {isPlaying ? <VolumeX size={17} /> : <Volume2 size={17} />}
                   </button>
-                  <button className={styles.iconBtn} onClick={() => resetCount(item.id)} title={t('app.home') ? 'إعادة' : 'Reset'}>
+                  <button className={styles.iconBtn} onClick={() => resetCount(item.id)} title={t('adhkar.reset_item')}>
                     <RefreshCcw size={15} />
                   </button>
                 </div>
@@ -329,7 +328,7 @@ export default function Adhkar() {
                   onClick={() => incrementCount(item.id, item.target)}
                   disabled={isComplete}
                 >
-                  {isComplete ? '✓ ' + (t('app.home') ? 'تم' : 'Done') : t('app.home') ? 'سبّح' : 'Count'}
+                  {isComplete ? `✓ ${t('adhkar.done')}` : t('adhkar.count')}
                 </button>
               </div>
             </div>

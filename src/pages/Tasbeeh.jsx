@@ -1,6 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Card } from '../components/ui/Card';
 import { RotateCcw, Target, Award, Zap } from 'lucide-react';
+import { updateUserStats } from '../lib/stats';
 import styles from './Tasbeeh.module.css';
 
 const ZIKR_LIST = [
@@ -13,44 +15,43 @@ const ZIKR_LIST = [
 ];
 
 export default function Tasbeeh() {
+  const { t } = useTranslation();
   const [activeZikrIdx, setActiveZikrIdx] = useState(0);
   const [count, setCount] = useState(0);
   const [totalCount, setTotalCount] = useState(() => {
     try {
       return parseInt(localStorage.getItem('mizan_total_tasbeeh') || '0', 10);
-    } catch (e) { return 0; }
+    } catch {
+      return 0;
+    }
   });
-  
+
   const activeZikr = ZIKR_LIST[activeZikrIdx];
   const progressPercent = Math.min(100, (count / activeZikr.target) * 100);
   const isCompleted = count >= activeZikr.target;
 
   const handleTap = () => {
     if (isCompleted) return;
-    
-    // Haptic feedback if supported
+
     if (navigator.vibrate) {
       navigator.vibrate(50);
     }
-    
-    setCount(prev => prev + 1);
+
+    const nextCount = count + 1;
+    setCount(nextCount);
     setTotalCount(prev => {
       const newTotal = prev + 1;
       localStorage.setItem('mizan_total_tasbeeh', newTotal.toString());
       return newTotal;
     });
 
-    // Check completion
-    if (count + 1 === activeZikr.target) {
-      if (navigator.vibrate) navigator.vibrate([100, 50, 100]); // Success vibration
-      
-      // Update points
-      try {
-        const stats = JSON.parse(localStorage.getItem('mizan_user_stats') || '{}');
-        stats.points = (stats.points || 2450) + 20; // 20 points for completing a tasbeeh target
-        localStorage.setItem('mizan_user_stats', JSON.stringify(stats));
-        window.dispatchEvent(new Event('mizan_stats_updated'));
-      } catch (e) {}
+    if (nextCount === activeZikr.target) {
+      if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+      updateUserStats(stats => ({
+        ...stats,
+        points: (stats.points ?? 0) + 20,
+        totalAdhkar: (stats.totalAdhkar ?? 0) + 1
+      }));
     }
   };
 
@@ -60,7 +61,7 @@ export default function Tasbeeh() {
 
   const changeZikr = (e) => {
     setActiveZikrIdx(parseInt(e.target.value, 10));
-    setCount(0); // Reset count when changing zikr
+    setCount(0);
   };
 
   return (
@@ -68,13 +69,13 @@ export default function Tasbeeh() {
       {/* Header */}
       <div className={styles.pageHeader}>
         <div>
-          <p className={styles.pageLabel}>ذكر الله</p>
-          <h2 className={styles.pageTitle}>المسبحة الإلكترونية</h2>
-          <p className={styles.pageSub}>ألا بذكر الله تطمئن القلوب</p>
+          <p className={styles.pageLabel}>{t('tasbeeh.label')}</p>
+          <h2 className={styles.pageTitle}>{t('tasbeeh.title')}</h2>
+          <p className={styles.pageSub}>{t('tasbeeh.subtitle')}</p>
         </div>
         <div className={styles.statsBadge}>
           <Award size={18} className={styles.iconGold} />
-          <span>المجموع الكلي: {totalCount}</span>
+          <span>{t('tasbeeh.total', { count: totalCount })}</span>
         </div>
       </div>
 
@@ -82,24 +83,24 @@ export default function Tasbeeh() {
       <div className={styles.mainLayout}>
         <div className={styles.controlPanel}>
           <Card className={styles.selectorCard}>
-            <label className={styles.selectorLabel}>اختر الذكر:</label>
+            <label className={styles.selectorLabel}>{t('tasbeeh.select_dhikr')}</label>
             <select className={styles.zikrSelect} value={activeZikrIdx} onChange={changeZikr}>
               {ZIKR_LIST.map((zikr, idx) => (
-                <option key={zikr.id} value={idx}>{zikr.text} (الهدف: {zikr.target})</option>
+                <option key={zikr.id} value={idx}>
+                  {zikr.text} ({t('tasbeeh.option_target', { count: zikr.target })})
+                </option>
               ))}
             </select>
-            
+
             <div className={styles.targetInfo}>
               <Target size={16} />
-              <span>الهدف الحالي: {activeZikr.target} تسبيحة</span>
+              <span>{t('tasbeeh.target', { count: activeZikr.target })}</span>
             </div>
           </Card>
 
           <Card className={styles.infoCard}>
-            <h4 className={styles.infoTitle}><Zap size={18} className={styles.iconEmerald}/> فضل الذكر</h4>
-            <p className={styles.infoDesc}>
-              عن أبي هريرة رضي الله عنه أن رسول الله ﷺ قال: "من قال: سبحان الله وبحمده، في يوم مائة مرة، حطت خطاياه وإن كانت مثل زبد البحر".
-            </p>
+            <h4 className={styles.infoTitle}><Zap size={18} className={styles.iconEmerald} /> {t('tasbeeh.virtue')}</h4>
+            <p className={styles.infoDesc}>{t('tasbeeh.virtue_text')}</p>
           </Card>
         </div>
 
@@ -107,26 +108,26 @@ export default function Tasbeeh() {
           <div className={styles.counterCircleWrap}>
             {/* SVG Circle Progress */}
             <svg className={styles.progressSvg} viewBox="0 0 100 100">
-              <circle 
-                className={styles.progressBg} 
-                cx="50" cy="50" r="45" 
+              <circle
+                className={styles.progressBg}
+                cx="50" cy="50" r="45"
               />
-              <circle 
-                className={`${styles.progressValue} ${isCompleted ? styles.progressCompleted : ''}`} 
-                cx="50" cy="50" r="45" 
+              <circle
+                className={`${styles.progressValue} ${isCompleted ? styles.progressCompleted : ''}`}
+                cx="50" cy="50" r="45"
                 strokeDasharray={`${progressPercent * 2.83} 283`}
               />
             </svg>
 
             {/* Tap Area */}
-            <button 
-              className={`${styles.tapArea} ${isCompleted ? styles.tapAreaDone : ''}`} 
+            <button
+              className={`${styles.tapArea} ${isCompleted ? styles.tapAreaDone : ''}`}
               onClick={handleTap}
               disabled={isCompleted}
             >
               <span className={styles.countNumber}>{count}</span>
               <span className={styles.countLabel}>
-                {isCompleted ? 'اكتمل الهدف! 🎉' : 'اضغط للتسبيح'}
+                {isCompleted ? t('tasbeeh.completed') : t('tasbeeh.tap_to_count')}
               </span>
             </button>
           </div>
@@ -134,14 +135,17 @@ export default function Tasbeeh() {
           <div className={styles.counterActions}>
             <button className={styles.resetBtn} onClick={handleReset}>
               <RotateCcw size={20} />
-              إعادة البدء
+              {t('tasbeeh.reset')}
             </button>
             {isCompleted && (
-              <button className={styles.nextBtn} onClick={() => {
-                setActiveZikrIdx((prev) => (prev + 1) % ZIKR_LIST.length);
-                setCount(0);
-              }}>
-                الذكر التالي
+              <button
+                className={styles.nextBtn}
+                onClick={() => {
+                  setActiveZikrIdx((prev) => (prev + 1) % ZIKR_LIST.length);
+                  setCount(0);
+                }}
+              >
+                {t('tasbeeh.next_dhikr')}
               </button>
             )}
           </div>
