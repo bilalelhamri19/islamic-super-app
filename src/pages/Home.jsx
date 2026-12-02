@@ -3,7 +3,22 @@ import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
-import { Play, Pause, Sun, BookOpen, Navigation } from 'lucide-react';
+import {
+  Play,
+  Pause,
+  Sun,
+  Sunrise,
+  CloudSun,
+  Sunset,
+  Moon,
+  BookOpen,
+  Navigation,
+  Sparkles,
+  Flame,
+  Star,
+  Trophy,
+  Clock
+} from 'lucide-react';
 import { usePrayerContext } from '../context/prayerContext';
 import { RECITERS } from '../lib/reciters';
 import { getUserStats, getChallengeTarget, STATS_UPDATED_EVENT } from '../lib/stats';
@@ -29,9 +44,17 @@ const DAILY_HADITHS = [
   { text: "يسِّروا ولا تعسِّروا، وبشِّروا ولا تُنفِّروا", source: "متفق عليه" }
 ];
 
+const PRAYER_ICONS = {
+  Fajr: Sunrise,
+  Dhuhr: Sun,
+  Asr: CloudSun,
+  Maghrib: Sunset,
+  Isha: Moon
+};
+
 export default function Home() {
   const navigate = useNavigate();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
   const { prayers, nextPrayer, timeLeft, isLoading } = usePrayerContext();
@@ -113,14 +136,45 @@ export default function Home() {
   const countRead = stats.dailyRead && stats.dailyRead.date === today ? stats.dailyRead.count : 0;
   const challengePercent = Math.min(100, Math.round((countRead / challengeTarget) * 100));
 
+  let hijriDisplay = '';
+  try {
+    hijriDisplay = new Intl.DateTimeFormat(
+      i18n.language.startsWith('ar') ? 'ar-SA-u-ca-islamic-umalqura' : 'en-US-u-ca-islamic-umalqura',
+      { day: 'numeric', month: 'long', year: 'numeric' }
+    ).format(new Date());
+  } catch {
+    // Ignore Intl calendar fallback
+  }
+
   return (
     <div className={styles.container}>
 
-      {/* Hero Section */}
+      {/* Hero Section with Mihrab Arch Silhouette */}
       <section className={styles.hero}>
+        <svg className={styles.mihrabBg} viewBox="0 0 200 220" fill="none" aria-hidden="true">
+          <path
+            d="M20 220V105C20 55 55 18 100 6C145 18 180 55 180 105V220"
+            stroke="rgba(253, 230, 138, 0.16)"
+            strokeWidth="2"
+          />
+          <path
+            d="M36 220V110C36 68 64 36 100 25C136 36 164 68 164 110V220"
+            stroke="rgba(255, 255, 255, 0.1)"
+            strokeWidth="1.5"
+            strokeDasharray="4 4"
+          />
+        </svg>
+
         <div className={styles.prayerHero}>
+          <div className={styles.heroTopRow}>
+            <span className={styles.heroPill}>
+              <Clock size={14} />
+              {t('home.next_prayer')}
+            </span>
+            {hijriDisplay && <span className={styles.heroDatePill}>{hijriDisplay}</span>}
+          </div>
+
           <div className={styles.currentPrayer}>
-            <span className={styles.prayerLabel}>{t('home.next_prayer')}</span>
             <h2 className={styles.prayerTitle}>
               {isLoading ? t('home.loading_prayers') : (t(`home.prayers.${nextPrayer}`) || '...')}
             </h2>
@@ -128,16 +182,37 @@ export default function Home() {
               {isLoading ? t('home.fetching_location') : t('home.remaining', { time: timeLeft })}
             </span>
           </div>
+
           <div className={styles.prayerList}>
-            {['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(p => (
-              <div key={p} className={`${styles.prayerItem} ${p === nextPrayer ? styles.activePrayer : ''}`}>
-                <span className={styles.pName}>{t(`home.prayers.${p}`)}</span>
-                {prayers && <span className={styles.pTime}>{prayers[p]}</span>}
-              </div>
-            ))}
+            {['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(p => {
+              const Icon = PRAYER_ICONS[p];
+              return (
+                <div key={p} className={`${styles.prayerItem} ${p === nextPrayer ? styles.activePrayer : ''}`}>
+                  <Icon size={16} className={styles.pIcon} />
+                  <span className={styles.pName}>{t(`home.prayers.${p}`)}</span>
+                  {prayers && <span className={styles.pTime}>{prayers[p]}</span>}
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
+
+      {/* Compact Local Progress Strip */}
+      <div className={styles.metricsRibbon}>
+        <button type="button" className={styles.metricPill} onClick={() => navigate('/game')}>
+          <span className={`${styles.metricIcon} ${styles.metricEmerald}`}><Trophy size={16} /></span>
+          <span className={styles.metricText}>{t('app.level')} {stats.level}</span>
+        </button>
+        <button type="button" className={styles.metricPill} onClick={() => navigate('/game')}>
+          <span className={`${styles.metricIcon} ${styles.metricGold}`}><Star size={16} /></span>
+          <span className={styles.metricText}>{t('learning.points', { count: stats.points.toLocaleString() })}</span>
+        </button>
+        <button type="button" className={styles.metricPill} onClick={() => navigate('/game')}>
+          <span className={`${styles.metricIcon} ${styles.metricFlame}`}><Flame size={16} /></span>
+          <span className={styles.metricText}>{t('learning.streak', { count: stats.streak })}</span>
+        </button>
+      </div>
 
       {/* Grid Layout */}
       <div className={styles.dashboardGrid}>
@@ -145,11 +220,15 @@ export default function Home() {
         {/* Daily Verse */}
         <Card className={styles.dailyVerseCard}>
           <div className={styles.cardHeader}>
-            <span className={styles.badgePrimary}>{t('home.verse_of_day')}</span>
+            <span className={styles.badgePrimary}>
+              <Sparkles size={13} />
+              {t('home.verse_of_day')}
+            </span>
+            <span className={styles.ornamentMark}>۞</span>
           </div>
           <div className={styles.verseContent}>
-            <p className={styles.arabicQuote}>"{verse.text}"</p>
-            <p className={styles.quoteSource}>— {verse.source}</p>
+            <p className={styles.arabicQuote}>«{verse.text}»</p>
+            <span className={styles.quoteSource}>{verse.source}</span>
           </div>
         </Card>
 
@@ -162,7 +241,7 @@ export default function Home() {
               <p className={styles.challengeSub}>{t('home.progress_of', { read: countRead, target: challengeTarget })}</p>
             </div>
             <div className={styles.challengeCircleWrap}>
-              <div className={styles.challengeCircle} style={{ background: `conic-gradient(var(--accent-gold) ${challengePercent}%, var(--secondary-ivory) 0)` }}>
+              <div className={styles.challengeCircle} style={{ background: `conic-gradient(var(--accent-gold) ${challengePercent}%, var(--secondary-sand) 0)` }}>
                 <div className={styles.circleInner}>{challengePercent}%</div>
               </div>
             </div>
@@ -176,10 +255,11 @@ export default function Home() {
         <Card className={styles.hadithCard}>
           <div className={styles.cardHeader}>
             <span className={styles.badgeSecondary}>{t('home.hadith_of_day')}</span>
+            <span className={styles.ornamentMark}>۞</span>
           </div>
           <div className={styles.verseContent}>
-            <p className={styles.arabicQuote}>"{hadith.text}"</p>
-            <p className={styles.quoteSource}>— {hadith.source}</p>
+            <p className={styles.arabicQuote}>«{hadith.text}»</p>
+            <span className={styles.quoteSource}>{hadith.source}</span>
           </div>
         </Card>
 
@@ -194,7 +274,7 @@ export default function Home() {
           </Card>
 
           <Card interactive className={styles.actionCard} onClick={() => navigate('/qibla')}>
-            <div className={styles.actionIconWrap}><Navigation size={24} /></div>
+            <div className={`${styles.actionIconWrap} ${styles.actionIconGold}`}><Navigation size={24} /></div>
             <div className={styles.actionText}>
               <span className={styles.actionTitle}>{t('home.qibla_finder')}</span>
               <span className={styles.actionSub}>{t('home.qibla_finder_sub')}</span>

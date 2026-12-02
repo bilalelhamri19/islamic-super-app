@@ -8,11 +8,11 @@
   --primary-light: rgba(13, 92, 75, 0.09);
 
   /* Surfaces */
-  --secondary-ivory: #F6F4EE;
-  --secondary-sand: #ECE8DE;
-  --secondary-stone: #DDD6C7;
-  --white: #FFFFFF;
-  --glass-bg: rgba(246, 244, 238, 0.85);
+  --secondary-ivory: #F4F1EA;
+  --secondary-sand: #EAE4D7;
+  --secondary-stone: #D8CFC0;
+  --white: #FFFDF9;
+  --glass-bg: rgba(244, 241, 234, 0.84);
 
   /* Accent Colors */
   --accent-gold: #C8932E;
@@ -116,8 +116,10 @@ body {
 body {
   font-family: var(--font-body);
   background-color: var(--secondary-ivory);
-  background-image: radial-gradient(circle at top right, rgba(200, 147, 46, 0.05), transparent 40%),
-    radial-gradient(circle at bottom left, rgba(13, 92, 75, 0.05), transparent 40%);
+  background-image:
+    radial-gradient(circle at 85% 10%, rgba(200, 147, 46, 0.08), transparent 36%),
+    radial-gradient(circle at 10% 85%, rgba(13, 92, 75, 0.07), transparent 40%),
+    url('data:image/svg+xml;utf8,<svg width="64" height="64" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><path d="M32 0l4 28 28 4-28 4-4 28-4-28-28-4 28-4z" fill="rgba(13,92,75,0.02)"/></svg>');
   color: var(--text-charcoal);
   line-height: 1.65;
   min-height: 100vh;

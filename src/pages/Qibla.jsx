@@ -165,6 +165,25 @@ export default function Qibla() {
           <div className={`${styles.compassWrapper} ${isAligned ? styles.alignedCompass : ''}`}>
             <div className={`${styles.glowRing} ${isAligned ? styles.glowAligned : ''}`} />
 
+            <svg className={styles.degreeRing} viewBox="0 0 200 200" aria-hidden="true">
+              {Array.from({ length: 36 }).map((_, idx) => {
+                const angle = idx * 10;
+                const isMajor = idx % 3 === 0;
+                return (
+                  <line
+                    key={angle}
+                    x1="100"
+                    y1={isMajor ? '4' : '8'}
+                    x2="100"
+                    y2="14"
+                    stroke={isMajor ? 'currentColor' : 'rgba(128,128,128,0.35)'}
+                    strokeWidth={isMajor ? '2' : '1'}
+                    transform={`rotate(${angle} 100 100)`}
+                  />
+                );
+              })}
+            </svg>
+
             {/* Cardinal labels */}
             <div className={styles.cardinalPoints}>
               <span className={`${styles.point} ${styles.n}`}>ش</span>

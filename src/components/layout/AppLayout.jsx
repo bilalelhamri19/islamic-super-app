@@ -1,10 +1,25 @@
 import { useState, useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookOpen, Trophy, Sun, Moon, Heart, ScrollText, Bell, BellOff, VolumeX, Languages, Compass } from 'lucide-react';
+import { Home, BookOpen, Trophy, Sun, Moon, Heart, ScrollText, Bell, BellOff, VolumeX, Languages, Compass, Calendar } from 'lucide-react';
 import styles from './AppLayout.module.css';
 import { usePrayerContext } from '../../context/prayerContext';
 import { useAdhanPlayer } from '../../hooks/useAdhanPlayer';
+
+function getHijriDate(lang) {
+  try {
+    const locale = lang.startsWith('ar')
+      ? 'ar-SA-u-ca-islamic-umalqura'
+      : 'en-US-u-ca-islamic-umalqura';
+    return new Intl.DateTimeFormat(locale, {
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(new Date());
+  } catch {
+    return '';
+  }
+}
 
 export function AppLayout() {
   const { t, i18n } = useTranslation();
@@ -36,14 +51,16 @@ export function AppLayout() {
     i18n.changeLanguage(nextLang);
   };
 
+  const hijriDate = getHijriDate(i18n.language);
+
   const navItems = [
-    { name: t('app.home'), path: '/', icon: <Home size={22} /> },
-    { name: t('app.quran'), path: '/quran', icon: <BookOpen size={22} /> },
-    { name: t('app.adhkar'), path: '/adhkar', icon: <Sun size={22} /> },
-    { name: t('app.qibla'), path: '/qibla', icon: <Compass size={22} /> },
-    { name: t('app.names'), path: '/names', icon: <ScrollText size={22} /> },
-    { name: t('app.tasbeeh'), path: '/tasbeeh', icon: <Heart size={22} /> },
-    { name: t('app.learning'), path: '/game', icon: <Trophy size={22} /> },
+    { name: t('app.home'), path: '/', icon: <Home size={20} /> },
+    { name: t('app.quran'), path: '/quran', icon: <BookOpen size={20} /> },
+    { name: t('app.adhkar'), path: '/adhkar', icon: <Sun size={20} /> },
+    { name: t('app.qibla'), path: '/qibla', icon: <Compass size={20} /> },
+    { name: t('app.names'), path: '/names', icon: <ScrollText size={20} /> },
+    { name: t('app.tasbeeh'), path: '/tasbeeh', icon: <Heart size={20} /> },
+    { name: t('app.learning'), path: '/game', icon: <Trophy size={20} /> },
   ];
 
   return (
@@ -53,7 +70,12 @@ export function AppLayout() {
         <div className={styles.logoContainer}>
           <div className={styles.logo}>
             <img src="/logo.png" className={styles.logoImage} alt="Logo" />
-            <h1 className={styles.logoText}>{t('app.name')}</h1>
+            <div>
+              <h1 className={styles.logoText}>{t('app.name')}</h1>
+              <span className={styles.logoTagline}>
+                {i18n.language.startsWith('ar') ? 'رفيقك اليومي للعبادة' : 'Daily Islamic Sanctuary'}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -72,11 +94,18 @@ export function AppLayout() {
             </NavLink>
           ))}
         </nav>
+
+        <div className={styles.sidebarFooter}>
+          <div className={styles.dhikrSnippet}>
+            <span className={styles.dhikrOrnament}>۞</span>
+            <p className={styles.dhikrQuote}>«أَلَا بِذِكْرِ اللَّهِ تَطْمَئِنُّ الْقُلُوبُ»</p>
+          </div>
+        </div>
       </aside>
 
       {/* Main Content Area */}
       <main className={styles.mainContent}>
-        <div className={styles.header}>
+        <header className={styles.header}>
           <div className={styles.headerBrand}>
             <img src="/logo.png" className={styles.mobileLogo} alt={t('app.name')} />
             <div className={styles.welcome}>
@@ -84,7 +113,14 @@ export function AppLayout() {
               <h2 className="heading-md">{t('app.name')}</h2>
             </div>
           </div>
+
           <div className={styles.actions}>
+            {hijriDate && (
+              <div className={styles.hijriPill}>
+                <Calendar size={14} />
+                <span>{hijriDate}</span>
+              </div>
+            )}
             {permission !== 'granted' && permission !== 'unsupported' && (
               <button
                 className={styles.themeToggle}
@@ -92,7 +128,7 @@ export function AppLayout() {
                 title={t('app.enable_adhan_notifications')}
                 style={{ color: 'var(--accent-gold)' }}
               >
-                <BellOff size={20} />
+                <BellOff size={18} />
               </button>
             )}
             {permission === 'granted' && (
@@ -101,7 +137,7 @@ export function AppLayout() {
                 title={t('app.adhan_notifications_enabled')}
                 style={{ color: 'var(--primary-emerald)', cursor: 'default' }}
               >
-                <Bell size={20} />
+                <Bell size={18} />
               </button>
             )}
             <button
@@ -109,17 +145,17 @@ export function AppLayout() {
               onClick={toggleLanguage}
               title={i18n.language.startsWith('ar') ? 'English' : 'العربية'}
             >
-              <Languages size={20} />
+              <Languages size={18} />
             </button>
             <button
               className={styles.themeToggle}
               onClick={() => setIsDarkMode(!isDarkMode)}
               title={isDarkMode ? t('app.light_mode') : t('app.dark_mode')}
             >
-              {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+              {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
             </button>
           </div>
-        </div>
+        </header>
         <div className={styles.pageContent}>
           <Outlet />
         </div>

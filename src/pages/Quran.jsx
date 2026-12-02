@@ -269,8 +269,12 @@ export default function Quran() {
 
       <div className={styles.readerArea}>
         {selectedSurah !== 1 && selectedSurah !== 9 && (
-          <div className={styles.bismillah}>
-            بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+          <div className={styles.bismillahWrap}>
+            <div className={styles.bismillahLine} />
+            <div className={styles.bismillah}>
+              بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ
+            </div>
+            <div className={styles.bismillahLine} />
           </div>
         )}
 
@@ -325,7 +329,7 @@ export default function Quran() {
         </div>
         <div className={styles.playerControls}>
           <button className={styles.controlBtn} onClick={nextSurah} title={t('quran.next_surah')}><FastForward size={20} /></button>
-          <button className={`${styles.controlBtn} ${styles.playBtn}`} onClick={toggleAudio}>
+          <button className={`${styles.controlBtn} ${styles.playBtn} ${isPlaying ? styles.playBtnActive : ''}`} onClick={toggleAudio}>
             {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" />}
           </button>
           <button className={styles.controlBtn} onClick={prevSurah} title={t('quran.prev_surah')}><Rewind size={20} /></button>
