@@ -13,9 +13,12 @@ i18n
       en: { translation: enTranslation },
       ar: { translation: arTranslation }
     },
+    supportedLngs: ['ar', 'en'],
+    nonExplicitSupportedLngs: true,
+    load: 'languageOnly',
     fallbackLng: 'ar',
     interpolation: {
-      escapeValue: false // React already escapes by default
+      escapeValue: false
     }
   });
 

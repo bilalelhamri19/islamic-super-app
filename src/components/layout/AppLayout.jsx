@@ -32,12 +32,15 @@ export function AppLayout() {
     document.documentElement.lang = i18n.language;
   }, [i18n, i18n.language]);
 
+  const activeLang = i18n.resolvedLanguage || i18n.language || 'ar';
+  const isAr = activeLang.startsWith('ar');
+
   const toggleLanguage = () => {
-    const nextLang = i18n.language.startsWith('ar') ? 'en' : 'ar';
+    const nextLang = isAr ? 'en' : 'ar';
     i18n.changeLanguage(nextLang);
   };
 
-  const hijriDate = formatHijriDate(i18n.language, hijri);
+  const hijriDate = formatHijriDate(activeLang, hijri);
 
   const navItems = [
     { name: t('app.home'), path: '/', icon: <Home size={18} /> },
@@ -106,7 +109,7 @@ export function AppLayout() {
             <button
               className={styles.iconAction}
               onClick={toggleLanguage}
-              title={i18n.language.startsWith('ar') ? 'English' : 'العربية'}
+              title={isAr ? 'English' : 'العربية'}
             >
               <Languages size={18} />
             </button>

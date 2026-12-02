@@ -144,8 +144,9 @@ export default function Home() {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference - (challengePercent / 100) * ringCircumference;
 
-  const hijriDisplay = formatHijriDate(i18n.language, hijri);
-  const isAr = i18n.language.startsWith('ar');
+  const activeLang = i18n.resolvedLanguage || i18n.language || 'ar';
+  const isAr = activeLang.startsWith('ar');
+  const hijriDisplay = formatHijriDate(activeLang, hijri);
 
   return (
     <div className={styles.container}>

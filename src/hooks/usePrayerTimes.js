@@ -1,10 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 
 const PRAYERS = ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'];
-const COORDS_STORAGE_KEY = 'mizan_prayer_location';
+const COORDS_STORAGE_KEY = 'mizan_prayer_location_v2';
 
 export const PRESET_CITIES = [
-  { id: 'gps', nameAr: 'موقعي الحالي (GPS)', nameEn: 'My Location (GPS)', lat: null, lng: null },
   { id: 'casablanca', nameAr: 'الدار البيضاء', nameEn: 'Casablanca', lat: 33.5731, lng: -7.5898 },
   { id: 'rabat', nameAr: 'الرباط', nameEn: 'Rabat', lat: 34.0209, lng: -6.8416 },
   { id: 'marrakech', nameAr: 'مراكش', nameEn: 'Marrakech', lat: 31.6295, lng: -7.9811 },
@@ -17,7 +16,8 @@ export const PRESET_CITIES = [
   { id: 'cairo', nameAr: 'القاهرة', nameEn: 'Cairo', lat: 30.0444, lng: 31.2357 },
   { id: 'riyadh', nameAr: 'الرياض', nameEn: 'Riyadh', lat: 24.7136, lng: 46.6753 },
   { id: 'paris', nameAr: 'باريس', nameEn: 'Paris', lat: 48.8566, lng: 2.3522 },
-  { id: 'london', nameAr: 'لندن', nameEn: 'London', lat: 51.5074, lng: -0.1278 }
+  { id: 'london', nameAr: 'لندن', nameEn: 'London', lat: 51.5074, lng: -0.1278 },
+  { id: 'gps', nameAr: 'موقعي الحالي (GPS)', nameEn: 'My Location (GPS)', lat: null, lng: null }
 ];
 
 function formatTimeLeft(ms) {
@@ -54,11 +54,8 @@ function getNowInTimezone(timeZone) {
       if (hour === 24) hour = 0;
       const minute = parseInt(get('minute'), 10);
       const second = parseInt(get('second'), 10);
-      const dateStr = `${get('day')}-${get('month')}-${get('year')}`;
       return {
-        seconds: (hour * 3600) + (minute * 60) + second,
-        hhmm: `${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`,
-        dateStr
+        seconds: (hour * 3600) + (minute * 60) + second
       };
     }
   } catch {
@@ -66,16 +63,8 @@ function getNowInTimezone(timeZone) {
   }
 
   const now = new Date();
-  const h = now.getHours();
-  const m = now.getMinutes();
-  const s = now.getSeconds();
-  const dd = String(now.getDate()).padStart(2, '0');
-  const mm = String(now.getMonth() + 1).padStart(2, '0');
-  const yyyy = now.getFullYear();
   return {
-    seconds: (h * 3600) + (m * 60) + s,
-    hhmm: `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`,
-    dateStr: `${dd}-${mm}-${yyyy}`
+    seconds: (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds()
   };
 }
 
@@ -84,12 +73,14 @@ function getSavedLocation() {
     const raw = localStorage.getItem(COORDS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (parsed && parsed.cityId) return parsed;
+      if (parsed && parsed.cityId && PRESET_CITIES.some(c => c.id === parsed.cityId)) {
+        return parsed;
+      }
     }
   } catch {
     // Ignore malformed data
   }
-  return { cityId: 'gps' };
+  return { cityId: 'casablanca' };
 }
 
 export function usePrayerTimes() {
@@ -113,7 +104,7 @@ export function usePrayerTimes() {
 
   useEffect(() => {
     let cancelled = false;
-    let intervalId = null;
+    let timerId = null;
 
     const loadTimings = async (latitude, longitude, activeCityId) => {
       try {
@@ -122,7 +113,6 @@ export function usePrayerTimes() {
         const mm = String(now.getMonth() + 1).padStart(2, '0');
         const yyyy = now.getFullYear();
 
-        // Let Aladhan automatically choose the official local method for the coordinates (e.g. Morocco method 21)
         const res = await fetch(
           `https://api.aladhan.com/v1/timings/${dd}-${mm}-${yyyy}?latitude=${latitude}&longitude=${longitude}`
         );
@@ -140,7 +130,9 @@ export function usePrayerTimes() {
           if (timings[p]) prayerTimes[p] = timings[p].split(' ')[0];
         });
 
-        const updateCountdown = () => {
+        const tick = () => {
+          if (cancelled) return;
+
           const { seconds: nowSeconds } = getNowInTimezone(tz);
           let nextP = null;
           let msLeft = 0;
@@ -172,10 +164,12 @@ export function usePrayerTimes() {
             isLoading: false,
             error: null
           });
+
+          const delay = 1000 - (Date.now() % 1000) + 20;
+          timerId = setTimeout(tick, delay);
         };
 
-        updateCountdown();
-        intervalId = setInterval(updateCountdown, 1000);
+        tick();
       } catch (err) {
         if (!cancelled) {
           setData(prev => ({ ...prev, isLoading: false, error: err.message }));
@@ -186,7 +180,7 @@ export function usePrayerTimes() {
     const preset = PRESET_CITIES.find(c => c.id === locationPref.cityId);
     if (preset && preset.lat !== null && preset.lng !== null) {
       loadTimings(preset.lat, preset.lng, preset.id);
-    } else if ('geolocation' in navigator) {
+    } else if (locationPref.cityId === 'gps' && 'geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
           if (!cancelled) {
@@ -195,7 +189,8 @@ export function usePrayerTimes() {
         },
         () => {
           if (!cancelled) {
-            loadTimings(33.5731, -7.5898, 'casablanca');
+            localStorage.setItem(COORDS_STORAGE_KEY, JSON.stringify({ cityId: 'casablanca' }));
+            setLocationPref({ cityId: 'casablanca' });
           }
         },
         { enableHighAccuracy: false, timeout: 5000, maximumAge: 600000 }
@@ -206,7 +201,7 @@ export function usePrayerTimes() {
 
     return () => {
       cancelled = true;
-      if (intervalId) clearInterval(intervalId);
+      if (timerId) clearTimeout(timerId);
     };
   }, [locationPref.cityId]);
 
