@@ -59,7 +59,7 @@ const PRAYER_ICONS = {
 
 export default function Home() {
   const navigate = useNavigate();
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
   const { prayers, nextPrayer, timeLeft, hijri, cityId, selectCity, isLoading } = usePrayerContext();
@@ -144,9 +144,7 @@ export default function Home() {
   const ringCircumference = 2 * Math.PI * ringRadius;
   const ringOffset = ringCircumference - (challengePercent / 100) * ringCircumference;
 
-  const activeLang = i18n.resolvedLanguage || i18n.language || 'ar';
-  const isAr = activeLang.startsWith('ar');
-  const hijriDisplay = formatHijriDate(activeLang, hijri);
+  const hijriDisplay = formatHijriDate('ar', hijri);
 
   return (
     <div className={styles.container}>
@@ -184,7 +182,7 @@ export default function Home() {
                 >
                   {PRESET_CITIES.map((c) => (
                     <option key={c.id} value={c.id}>
-                      {isAr ? c.nameAr : c.nameEn}
+                      {c.nameAr}
                     </option>
                   ))}
                 </select>

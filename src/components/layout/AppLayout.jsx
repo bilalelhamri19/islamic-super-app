@@ -1,46 +1,25 @@
-import { useState, useEffect } from 'react';
+import { useEffect } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookOpen, Trophy, Sun, Moon, Heart, ScrollText, Bell, BellOff, VolumeX, Languages, Compass, Calendar } from 'lucide-react';
+import { Home, BookOpen, Trophy, Sun, Heart, ScrollText, Bell, VolumeX, Compass, Calendar } from 'lucide-react';
 import styles from './AppLayout.module.css';
 import { usePrayerContext } from '../../context/prayerContext';
 import { useAdhanPlayer } from '../../hooks/useAdhanPlayer';
 import { formatHijriDate } from '../../lib/hijri';
 
 export function AppLayout() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   const { prayers, hijri, timezone } = usePrayerContext();
-  const { isPlaying, activePrayer, stopAdhan, requestPermission, permission } = useAdhanPlayer(prayers, timezone);
-
-  const [isDarkMode, setIsDarkMode] = useState(() => {
-    return localStorage.getItem('mizan_theme') === 'dark';
-  });
+  const { isPlaying, activePrayer, stopAdhan } = useAdhanPlayer(prayers, timezone);
 
   useEffect(() => {
-    if (isDarkMode) {
-      document.documentElement.setAttribute('data-theme', 'dark');
-      localStorage.setItem('mizan_theme', 'dark');
-    } else {
-      document.documentElement.removeAttribute('data-theme');
-      localStorage.setItem('mizan_theme', 'light');
-    }
-  }, [isDarkMode]);
+    document.documentElement.dir = 'rtl';
+    document.documentElement.lang = 'ar';
+    document.documentElement.removeAttribute('data-theme');
+  }, []);
 
-  useEffect(() => {
-    document.documentElement.dir = i18n.dir();
-    document.documentElement.lang = i18n.language;
-  }, [i18n, i18n.language]);
-
-  const activeLang = i18n.resolvedLanguage || i18n.language || 'ar';
-  const isAr = activeLang.startsWith('ar');
-
-  const toggleLanguage = () => {
-    const nextLang = isAr ? 'en' : 'ar';
-    i18n.changeLanguage(nextLang);
-  };
-
-  const hijriDate = formatHijriDate(activeLang, hijri);
+  const hijriDate = formatHijriDate('ar', hijri);
 
   const navItems = [
     { name: t('app.home'), path: '/', icon: <Home size={18} /> },
@@ -70,7 +49,7 @@ export function AppLayout() {
             </div>
           </NavLink>
 
-          <nav className={styles.desktopNav} aria-label="Main navigation">
+          <nav className={styles.desktopNav} aria-label="التنقل الرئيسي">
             {navItems.map((item) => (
               <NavLink
                 key={item.path}
@@ -85,42 +64,6 @@ export function AppLayout() {
               </NavLink>
             ))}
           </nav>
-
-          <div className={styles.actions}>
-            {permission !== 'granted' && permission !== 'unsupported' && (
-              <button
-                className={styles.iconAction}
-                onClick={requestPermission}
-                title={t('app.enable_adhan_notifications')}
-                style={{ color: 'var(--accent-gold)' }}
-              >
-                <BellOff size={18} />
-              </button>
-            )}
-            {permission === 'granted' && (
-              <button
-                className={`${styles.iconAction} ${styles.iconActionActive}`}
-                title={t('app.adhan_notifications_enabled')}
-                style={{ cursor: 'default' }}
-              >
-                <Bell size={18} />
-              </button>
-            )}
-            <button
-              className={styles.iconAction}
-              onClick={toggleLanguage}
-              title={isAr ? 'English' : 'العربية'}
-            >
-              <Languages size={18} />
-            </button>
-            <button
-              className={styles.iconAction}
-              onClick={() => setIsDarkMode(!isDarkMode)}
-              title={isDarkMode ? t('app.light_mode') : t('app.dark_mode')}
-            >
-              {isDarkMode ? <Sun size={18} /> : <Moon size={18} />}
-            </button>
-          </div>
         </div>
       </header>
 
@@ -132,7 +75,7 @@ export function AppLayout() {
       </main>
 
       {/* Mobile Floating Glass Dock */}
-      <nav className={styles.mobileDock} aria-label="Mobile navigation">
+      <nav className={styles.mobileDock} aria-label="تنقل الهاتف">
         {navItems.map((item) => (
           <NavLink
             key={item.path}
