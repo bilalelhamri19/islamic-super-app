@@ -4,52 +4,8 @@ import { Card } from '../components/ui/Card';
 import { Button } from '../components/ui/Button';
 import { Trophy, Star, Target, Zap, ChevronRight, Check, X } from 'lucide-react';
 import { getUserStats, updateUserStats, resetAllProgress, STATS_UPDATED_EVENT } from '../lib/stats';
+import { QUIZ_QUESTIONS } from '../lib/quizData';
 import styles from './Game.module.css';
-
-const QUIZ_QUESTIONS = {
-  1: [
-    { id: 1, question: 'ماذا يقول المسلم عند إلقاء التحية؟', options: ['الحمد لله', 'السلام عليكم', 'أستغفر الله', 'لا إله إلا الله'], answer: 1 },
-    { id: 2, question: 'كم مرة في اليوم يصلي المسلم الفرائض؟', options: ['3 مرات', '4 مرات', '5 مرات', '6 مرات'], answer: 2 },
-    { id: 3, question: 'ما هو اسم كتاب الله الذي أنزل على محمد ﷺ؟', options: ['التوراة', 'الإنجيل', 'الزبور', 'القرآن'], answer: 3 },
-    { id: 4, question: 'من هو نبي الله الذي أرسل إلى قوم عاد؟', options: ['نوح عليه السلام', 'هود عليه السلام', 'صالح عليه السلام', 'إبراهيم عليه السلام'], answer: 1 },
-    { id: 5, question: 'ما هو الشهر الذي يصوم فيه المسلمون؟', options: ['رمضان', 'شوال', 'ذو الحجة', 'محرم'], answer: 0 },
-  ],
-  2: [
-    { id: 1, question: 'ما هي السورة الأولى في القرآن الكريم؟', options: ['سورة الفاتحة', 'سورة البقرة', 'سورة آل عمران', 'سورة النساء'], answer: 0 },
-    { id: 2, question: 'كم يبلغ عدد السور في القرآن الكريم؟', options: ['112 سورة', '113 سورة', '114 سورة', '115 سورة'], answer: 2 },
-    { id: 3, question: 'بماذا تُسمى سورة الفاتحة؟', options: ['النور', 'أم الكتاب', 'الحاقة', 'النجم'], answer: 1 },
-    { id: 4, question: 'ما هي السورة التي تُقرأ في كل ركعة؟', options: ['البقرة', 'الأنعام', 'الفاتحة', 'المرسلات'], answer: 2 },
-    { id: 5, question: 'من هو المَلَك الذي نزل بالوحي على النبي ﷺ؟', options: ['ميكائيل عليه السلام', 'جبريل عليه السلام', 'إسرافيل عليه السلام', 'رضوان عليه السلام'], answer: 1 },
-  ],
-  3: [
-    { id: 1, question: 'من هو أول الأنبياء؟', options: ['آدم عليه السلام', 'نوح عليه السلام', 'إبراهيم عليه السلام', 'موسى عليه السلام'], answer: 0 },
-    { id: 2, question: 'من هو النبي الذي بنى الكعبة مع إسماعيل عليه السلام؟', options: ['آدم عليه السلام', 'إبراهيم عليه السلام', 'موسى عليه السلام', 'عيسى عليه السلام'], answer: 1 },
-    { id: 3, question: 'كم عدد ركعات صلاة المغرب؟', options: ['ركعتان', 'ثلاث ركعات', 'أربع ركعات', 'خمس ركعات'], answer: 1 },
-    { id: 4, question: 'ما هو عدد الركعات في صلاة الفجر؟', options: ['ركعتان', 'ثلاث ركعات', 'أربع ركعات', 'خمس ركعات'], answer: 0 },
-    { id: 5, question: 'من هو نبي الله الذي أرسل إلى قوم ثمود؟', options: ['صالح عليه السلام', 'شعيب عليه السلام', 'يونس عليه السلام', 'لوط عليه السلام'], answer: 0 },
-  ],
-  4: [
-    { id: 1, question: 'أي نبي يلقب بأبي الأنبياء؟', options: ['آدم عليه السلام', 'إبراهيم عليه السلام', 'نوح عليه السلام', 'موسى عليه السلام'], answer: 1 },
-    { id: 2, question: 'من هو النبي الذي ألقاه إخوته في البئر؟', options: ['يوسف عليه السلام', 'يحيى عليه السلام', 'يونس عليه السلام', 'عيسى عليه السلام'], answer: 0 },
-    { id: 3, question: 'أي نبي ابتلعه الحوت ودعا ربه من بطنه؟', options: ['نوح عليه السلام', 'يونس عليه السلام', 'أيوب عليه السلام', 'داود عليه السلام'], answer: 1 },
-    { id: 4, question: 'من النبي الذي تكلم في المهد صبياً ليبرئ أمه؟', options: ['عيسى عليه السلام', 'يحيى عليه السلام', 'إسماعيل عليه السلام', 'سليمان عليه السلام'], answer: 0 },
-    { id: 5, question: 'من النبي الذي كلم الله تكليماً ولقب بكليم الله؟', options: ['إبراهيم عليه السلام', 'موسى عليه السلام', 'هارون عليه السلام', 'آدم عليه السلام'], answer: 1 },
-  ],
-  5: [
-    { id: 1, question: 'في أي عام ولد النبي محمد ﷺ؟', options: ['عام الفيل', 'عام الحزن', 'عام الوفود', 'عام الخندق'], answer: 0 },
-    { id: 2, question: 'أين نزل الوحي أول مرة على النبي محمد ﷺ؟', options: ['جبل الطور', 'غار ثور', 'غار حراء', 'المسجد الحرام'], answer: 2 },
-    { id: 3, question: 'ماذا تسمى هجرة النبي من مكة إلى المدينة؟', options: ['الإسراء', 'الهجرة النبوية', 'المعراج', 'فتح مكة'], answer: 1 },
-    { id: 4, question: 'ما هي أول غزوة فاصلة للمسلمين في المدينة؟', options: ['غزوة أحد', 'غزوة الخندق', 'غزوة بدر', 'غزوة حنين'], answer: 2 },
-    { id: 5, question: 'بماذا كان يلقب النبي في مكة قبل النبوة؟', options: ['الصادق الأمين', 'الكريم', 'الشجاع', 'الحكيم'], answer: 0 },
-  ],
-  6: [
-    { id: 1, question: 'من هي زوجة النبي ﷺ التي لُقبت بالصديقة؟', options: ['خديجة بنت خويلد', 'عائشة بنت أبي بكر', 'حفصة بنت عمر', 'أم سلمة'], answer: 1 },
-    { id: 2, question: 'ما هي الغزوة التي فتح فيها المسلمون مكة المكرمة؟', options: ['غزوة تبوك', 'غزوة خيبر', 'فتح مكة', 'غزوة بدر'], answer: 2 },
-    { id: 3, question: 'من هو أول الخلفاء الراشدين؟', options: ['عمر بن الخطاب', 'عثمان بن عفان', 'أبو بكر الصديق', 'علي بن أبي طالب'], answer: 2 },
-    { id: 4, question: 'من هي أم المؤمنين التي لُقبت بأم المساكين؟', options: ['زينب بنت خزيمة', 'عائشة بنت أبي بكر', 'ميمونة بنت الحارث', 'جويرية بنت الحارث'], answer: 0 },
-    { id: 5, question: 'ما هي السورة التي نزلت في ليلة القدر؟', options: ['سورة القدر', 'سورة الليل', 'سورة الضحى', 'سورة الشرح'], answer: 0 },
-  ],
-};
 
 const playSound = (type) => {
   try {
@@ -151,7 +107,8 @@ export default function Game() {
       setSubmitted(false);
     } else {
       setFinished(true);
-      const isPass = score >= 4;
+      const passThreshold = Math.ceil(questions.length * 0.8);
+      const isPass = score >= passThreshold;
 
       if (isPass) {
         playSound('victory');
@@ -163,7 +120,7 @@ export default function Game() {
           const pointsGained = isNewUnlock ? 400 : 150;
           return {
             ...stats,
-            level: isNewUnlock ? Math.min(currentLevel + 1, 6) : currentLevel,
+            level: isNewUnlock ? Math.min(currentLevel + 1, 8) : currentLevel,
             points: (stats.points ?? 0) + pointsGained
           };
         });
@@ -293,7 +250,7 @@ export default function Game() {
               <Trophy size={64} className={styles.iconStar} style={{ animation: 'bounce 2s infinite' }} />
               <div>
                 <h3 className={styles.resultTitle}>
-                  {score >= 4
+                  {score >= Math.ceil(questions.length * 0.8)
                     ? t('learning.passed', { level: activeLevel })
                     : t('learning.failed_title', { level: activeLevel })}
                 </h3>
@@ -316,7 +273,7 @@ export default function Game() {
                 ))}
               </div>
 
-              {score >= 4 ? (
+              {score >= Math.ceil(questions.length * 0.8) ? (
                 <div className={styles.resultMessage}>
                   <p className={styles.successMsg}>{t('learning.success')}</p>
                   <p className={styles.bonusMsg}>{t('learning.bonus_msg')}</p>
@@ -367,7 +324,7 @@ export default function Game() {
       </div>
 
       <div className={styles.levelPath}>
-        {[1, 2, 3, 4, 5, 6].map(level => {
+        {[1, 2, 3, 4, 5, 6, 7, 8].map(level => {
           const isUnlocked = level <= userStats.level;
           const isCurrent = level === userStats.level;
           const levelTitle = t('learning.level', { level });
@@ -397,7 +354,7 @@ export default function Game() {
                   )}
                 </Card>
               </div>
-              {level < 6 && <div className={styles.connector}></div>}
+              {level < 8 && <div className={styles.connector}></div>}
             </React.Fragment>
           );
         })}
