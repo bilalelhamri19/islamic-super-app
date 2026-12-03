@@ -1,7 +1,7 @@
-import { useEffect } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { useState, useEffect, useRef } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { Home, BookOpen, Trophy, Sun, Heart, ScrollText, Bell, VolumeX, Compass, Calendar } from 'lucide-react';
+import { Home, BookOpen, Trophy, Sun, Heart, ScrollText, Bell, VolumeX, Compass, Calendar, LayoutGrid, X } from 'lucide-react';
 import styles from './AppLayout.module.css';
 import { usePrayerContext } from '../../context/prayerContext';
 import { useAdhanPlayer } from '../../hooks/useAdhanPlayer';
@@ -9,6 +9,9 @@ import { formatHijriDate } from '../../lib/hijri';
 
 export function AppLayout() {
   const { t } = useTranslation();
+  const location = useLocation();
+  const [moreOpen, setMoreOpen] = useState(false);
+  const moreMenuRef = useRef(null);
 
   const { prayers, hijri, timezone } = usePrayerContext();
   const { isPlaying, activePrayer, stopAdhan } = useAdhanPlayer(prayers, timezone);
@@ -18,6 +21,17 @@ export function AppLayout() {
     document.documentElement.lang = 'ar';
     document.documentElement.removeAttribute('data-theme');
   }, []);
+
+  useEffect(() => {
+    if (!moreOpen) return undefined;
+    const handleOutside = (e) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target)) {
+        setMoreOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, [moreOpen]);
 
   const hijriDate = formatHijriDate('ar', hijri);
 
@@ -30,6 +44,21 @@ export function AppLayout() {
     { name: t('app.tasbeeh'), path: '/tasbeeh', icon: <Heart size={18} /> },
     { name: t('app.learning'), path: '/game', icon: <Trophy size={18} /> },
   ];
+
+  const mobilePrimaryItems = [
+    { name: 'الرئيسية', path: '/', icon: <Home size={18} /> },
+    { name: 'القرآن', path: '/quran', icon: <BookOpen size={18} /> },
+    { name: 'الأذكار', path: '/adhkar', icon: <Sun size={18} /> },
+  ];
+
+  const mobileMoreItems = [
+    { name: t('app.qibla'), path: '/qibla', icon: <Compass size={18} /> },
+    { name: t('app.names'), path: '/names', icon: <ScrollText size={18} /> },
+    { name: t('app.tasbeeh'), path: '/tasbeeh', icon: <Heart size={18} /> },
+    { name: t('app.learning'), path: '/game', icon: <Trophy size={18} /> },
+  ];
+
+  const isMoreRouteActive = mobileMoreItems.some(item => location.pathname === item.path);
 
   return (
     <div className={styles.layout}>
@@ -74,22 +103,54 @@ export function AppLayout() {
         </div>
       </main>
 
-      {/* Mobile Floating Glass Dock */}
-      <nav className={styles.mobileDock} aria-label="تنقل الهاتف">
-        {navItems.map((item) => (
-          <NavLink
-            key={item.path}
-            to={item.path}
-            end={item.path === '/'}
-            className={({ isActive }) =>
-              isActive ? `${styles.mobileDockItem} ${styles.mobileDockActive}` : styles.mobileDockItem
-            }
+      {/* Mobile More Menu & 4-Button Floating Dock */}
+      <div ref={moreMenuRef}>
+        {moreOpen && (
+          <div className={styles.mobileMoreSheet}>
+            {mobileMoreItems.map((item) => (
+              <NavLink
+                key={item.path}
+                to={item.path}
+                onClick={() => setMoreOpen(false)}
+                className={({ isActive }) =>
+                  isActive ? `${styles.mobileMoreItem} ${styles.mobileMoreItemActive}` : styles.mobileMoreItem
+                }
+              >
+                <span className={styles.mobileMoreIcon}>{item.icon}</span>
+                <span>{item.name}</span>
+              </NavLink>
+            ))}
+          </div>
+        )}
+
+        <nav className={styles.mobileDock} aria-label="تنقل الهاتف">
+          {mobilePrimaryItems.map((item) => (
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === '/'}
+              onClick={() => setMoreOpen(false)}
+              className={({ isActive }) =>
+                isActive ? `${styles.mobileDockItem} ${styles.mobileDockActive}` : styles.mobileDockItem
+              }
+            >
+              <span className={styles.mobileDockIcon}>{item.icon}</span>
+              <span className={styles.mobileDockText}>{item.name}</span>
+            </NavLink>
+          ))}
+
+          <button
+            type="button"
+            onClick={() => setMoreOpen(prev => !prev)}
+            className={`${styles.mobileDockItem} ${moreOpen || isMoreRouteActive ? styles.mobileDockActive : ''}`}
           >
-            <span className={styles.mobileDockIcon}>{item.icon}</span>
-            <span className={styles.mobileDockText}>{item.name}</span>
-          </NavLink>
-        ))}
-      </nav>
+            <span className={styles.mobileDockIcon}>
+              {moreOpen ? <X size={18} /> : <LayoutGrid size={18} />}
+            </span>
+            <span className={styles.mobileDockText}>المزيد</span>
+          </button>
+        </nav>
+      </div>
 
       {/* Adhan Modal overlay */}
       {isPlaying && (
