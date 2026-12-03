@@ -101,6 +101,9 @@ export function AppLayout() {
         <div className={styles.pageContent}>
           <Outlet />
         </div>
+        <footer className={styles.footer}>
+          <p>إلى الجنة — رفيقك اليومي للقرآن الكريم، الأذكار، مواقيت الصلاة، واتجاه القبلة</p>
+        </footer>
       </main>
 
       {/* Mobile More Menu & 4-Button Floating Dock */}

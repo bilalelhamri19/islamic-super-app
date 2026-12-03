@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Settings2, BookOpenText, FastForward, Rewind, Play, Pause, ChevronDown, Mic2, Bookmark, BookmarkCheck } from 'lucide-react';
+import { Settings2, BookOpenText, FastForward, Rewind, Play, Pause, ChevronDown, Mic2, Bookmark, BookmarkCheck, Copy, Check } from 'lucide-react';
 import { RECITERS } from '../lib/reciters';
 import { recordAyahRead, saveLastRead, toggleSavedBookmark } from '../lib/stats';
 import styles from './Quran.module.css';
@@ -62,6 +62,8 @@ export default function Quran() {
   const [ayahs, setAyahs] = useState([]);
   const [loadedSurah, setLoadedSurah] = useState(null);
   const [showSurahDropdown, setShowSurahDropdown] = useState(false);
+  const [surahSearch, setSurahSearch] = useState('');
+  const [copiedAyah, setCopiedAyah] = useState(null);
   const [showReciterDropdown, setShowReciterDropdown] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const audioRef = useRef(null);
@@ -187,6 +189,21 @@ export default function Quran() {
   const currentReciterObj = RECITERS.find(r => r.id === activeReciter) || RECITERS[0];
   const audioSrc = `${currentReciterObj.url}${String(selectedSurah).padStart(3, '0')}.mp3`;
 
+  const filteredSurahs = surahSearch.trim()
+    ? surahs.filter(s =>
+        s.name.includes(surahSearch.trim()) ||
+        String(s.number).includes(surahSearch.trim())
+      )
+    : surahs;
+
+  const copyAyahText = (ayah) => {
+    const surahTitle = currentSurahObj?.name || '';
+    navigator.clipboard?.writeText(`${ayah.text} (${surahTitle} - ${ayah.number})`).then(() => {
+      setCopiedAyah(ayah.number);
+      setTimeout(() => setCopiedAyah(null), 1800);
+    }).catch(() => {});
+  };
+
   return (
     <div className={styles.container}>
       <div className={styles.header}>
@@ -200,7 +217,17 @@ export default function Quran() {
 
               {showSurahDropdown && (
                 <div className={styles.dropdownMenu}>
-                  {surahs.map(surah => (
+                  <div className={styles.dropdownSearchWrap}>
+                    <input
+                      type="search"
+                      value={surahSearch}
+                      onChange={(e) => setSurahSearch(e.target.value)}
+                      placeholder="ابحث عن سورة..."
+                      className={styles.dropdownSearchInput}
+                      onClick={(e) => e.stopPropagation()}
+                    />
+                  </div>
+                  {filteredSurahs.map(surah => (
                     <button
                       key={surah.number}
                       className={`${styles.dropdownItem} ${selectedSurah === surah.number ? styles.activeItem : ''}`}
@@ -306,6 +333,13 @@ export default function Quran() {
                     title={t('quran.bookmark')}
                   >
                     {isBookmarked(selectedSurah, ayah.number) ? <BookmarkCheck size={16} /> : <Bookmark size={16} />}
+                  </button>
+                  <button
+                    className={styles.bookmarkBtn}
+                    onClick={(e) => { e.stopPropagation(); copyAyahText(ayah); }}
+                    title="نسخ الآية"
+                  >
+                    {copiedAyah === ayah.number ? <Check size={15} /> : <Copy size={15} />}
                   </button>
                 </div>
                 <div className={styles.verseContent}>

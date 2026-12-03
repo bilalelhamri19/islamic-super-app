@@ -92,6 +92,31 @@
   flex-direction: column;
 }
 
+.dropdownSearchWrap {
+  position: sticky;
+  top: 0;
+  background: var(--white);
+  padding: 8px;
+  border-bottom: 1px solid var(--border-light);
+  z-index: 2;
+}
+
+.dropdownSearchInput {
+  width: 100%;
+  padding: 7px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--secondary-ivory);
+  color: var(--text-charcoal);
+  font-family: inherit;
+  font-size: 0.82rem;
+  outline: none;
+}
+
+.dropdownSearchInput:focus {
+  border-color: var(--primary-emerald);
+}
+
 .dropdownItem {
   display: flex;
   align-items: center;

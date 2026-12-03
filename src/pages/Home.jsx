@@ -20,7 +20,9 @@ import {
   Clock,
   Heart,
   ArrowUpLeft,
-  MapPin
+  MapPin,
+  Copy,
+  Check
 } from 'lucide-react';
 import { usePrayerContext } from '../context/prayerContext';
 import { PRESET_CITIES } from '../hooks/usePrayerTimes';
@@ -61,6 +63,7 @@ export default function Home() {
   const navigate = useNavigate();
   const { t } = useTranslation();
   const [isPlaying, setIsPlaying] = useState(false);
+  const [copiedKey, setCopiedKey] = useState(null);
   const audioRef = useRef(null);
   const { prayers, nextPrayer, timeLeft, hijri, cityId, selectCity, isLoading } = usePrayerContext();
 
@@ -145,6 +148,13 @@ export default function Home() {
   const ringOffset = ringCircumference - (challengePercent / 100) * ringCircumference;
 
   const hijriDisplay = formatHijriDate('ar', hijri);
+
+  const handleCopy = (key, text, source) => {
+    navigator.clipboard?.writeText(`«${text}» — ${source}`).then(() => {
+      setCopiedKey(key);
+      setTimeout(() => setCopiedKey(null), 1800);
+    }).catch(() => {});
+  };
 
   return (
     <div className={styles.container}>
@@ -280,7 +290,14 @@ export default function Home() {
               <Sparkles size={13} />
               {t('home.verse_of_day')}
             </span>
-            <span className={styles.ornamentMark}>۞</span>
+            <button
+              type="button"
+              className={styles.copyMiniBtn}
+              onClick={() => handleCopy('verse', verse.text, verse.source)}
+              title="نسخ الآية"
+            >
+              {copiedKey === 'verse' ? <Check size={14} /> : <Copy size={14} />}
+            </button>
           </div>
           <div className={styles.verseContent}>
             <p className={styles.arabicQuote}>«{verse.text}»</p>
@@ -320,7 +337,14 @@ export default function Home() {
         <Card className={styles.hadithCard}>
           <div className={styles.cardHeader}>
             <span className={styles.badgeSecondary}>{t('home.hadith_of_day')}</span>
-            <span className={styles.ornamentMark}>۞</span>
+            <button
+              type="button"
+              className={styles.copyMiniBtn}
+              onClick={() => handleCopy('hadith', hadith.text, hadith.source)}
+              title="نسخ الحديث"
+            >
+              {copiedKey === 'hadith' ? <Check size={14} /> : <Copy size={14} />}
+            </button>
           </div>
           <div className={styles.verseContent}>
             <p className={styles.arabicQuote}>«{hadith.text}»</p>

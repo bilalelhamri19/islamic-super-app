@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCcw, Volume2, VolumeX, RotateCcw, CheckCircle2, Sun, Moon } from 'lucide-react';
+import { RefreshCcw, Volume2, VolumeX, RotateCcw, CheckCircle2, Sun, Moon, Copy, Check } from 'lucide-react';
 import { updateUserStats } from '../lib/stats';
 import styles from './Adhkar.module.css';
 
@@ -152,6 +152,14 @@ export default function Adhkar() {
     return {};
   });
   const [playingId, setPlayingId] = useState(null);
+  const [copiedId, setCopiedId] = useState(null);
+
+  const copyDhikr = (id, text) => {
+    navigator.clipboard?.writeText(text).then(() => {
+      setCopiedId(id);
+      setTimeout(() => setCopiedId(null), 1800);
+    }).catch(() => {});
+  };
 
   useEffect(() => {
     return () => {
@@ -296,6 +304,13 @@ export default function Adhkar() {
               <div className={styles.cardTop}>
                 <span className={styles.cardIndex}>{index + 1}</span>
                 <div className={styles.cardActions}>
+                  <button
+                    className={styles.iconBtn}
+                    onClick={() => copyDhikr(item.id, item.arabic)}
+                    title="نسخ الذكر"
+                  >
+                    {copiedId === item.id ? <Check size={15} /> : <Copy size={15} />}
+                  </button>
                   <button
                     className={`${styles.iconBtn} ${isPlaying ? styles.iconBtnActive : ''}`}
                     onClick={() => playSpeech(item.id, item.arabic)}

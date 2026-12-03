@@ -376,6 +376,25 @@
   opacity: 0.85;
 }
 
+.copyMiniBtn {
+  width: 32px;
+  height: 32px;
+  border-radius: var(--radius-full);
+  background: var(--secondary-ivory);
+  border: 1px solid var(--border-light);
+  color: var(--text-gray);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.copyMiniBtn:hover {
+  color: var(--primary-emerald);
+  border-color: var(--primary-emerald);
+}
+
 .badgePrimary,
 .badgeSecondary,
 .badgeGold {
