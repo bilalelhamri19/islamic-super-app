@@ -1,11 +1,32 @@
 import { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Settings2, BookOpenText, FastForward, Rewind, Play, Pause, ChevronDown, Mic2, Bookmark, BookmarkCheck, Copy, Check } from 'lucide-react';
+import { Settings2, BookOpenText, FastForward, Rewind, Play, Pause, ChevronDown, Mic2, Bookmark, BookmarkCheck, Copy, Check, ListRestart, Trash2 } from 'lucide-react';
 import { RECITERS } from '../lib/reciters';
 import { recordAyahRead, saveLastRead, toggleSavedBookmark } from '../lib/stats';
 import styles from './Quran.module.css';
 
 const FONT_SIZES = ['1.55rem', '1.85rem', '2.2rem'];
+const QUICK_SURAHS = [
+  { number: 1, label: 'الفاتحة' },
+  { number: 2, label: 'البقرة' },
+  { number: 18, label: 'الكهف' },
+  { number: 36, label: 'يس' },
+  { number: 55, label: 'الرحمن' },
+  { number: 56, label: 'الواقعة' },
+  { number: 67, label: 'الملك' },
+  { number: 112, label: 'الإخلاص' }
+];
+
+function formatAudioTime(seconds) {
+  if (!Number.isFinite(seconds) || seconds < 0) return '00:00';
+  const hrs = Math.floor(seconds / 3600);
+  const mins = Math.floor((seconds % 3600) / 60);
+  const secs = Math.floor(seconds % 60);
+  if (hrs > 0) {
+    return `${hrs}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+  }
+  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+}
 
 export default function Quran() {
   const { t } = useTranslation();
@@ -65,25 +86,52 @@ export default function Quran() {
   const [surahSearch, setSurahSearch] = useState('');
   const [copiedAyah, setCopiedAyah] = useState(null);
   const [showReciterDropdown, setShowReciterDropdown] = useState(false);
+  const [showBookmarksPanel, setShowBookmarksPanel] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
+  const [autoNext, setAutoNext] = useState(true);
+  const [audioProgress, setAudioProgress] = useState({ current: 0, duration: 0 });
+  const shouldAutoPlayRef = useRef(false);
   const audioRef = useRef(null);
 
   const loading = loadedSurah !== selectedSurah;
 
   const stopAudioIfPlaying = () => {
+    shouldAutoPlayRef.current = false;
     if (audioRef.current) {
       audioRef.current.pause();
     }
     setIsPlaying(false);
+    setAudioProgress({ current: 0, duration: 0 });
   };
 
   const toggleAudio = () => {
     if (!audioRef.current) return;
     if (isPlaying) {
+      shouldAutoPlayRef.current = false;
       audioRef.current.pause();
       setIsPlaying(false);
     } else {
       audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+    }
+  };
+
+  const handleAudioEnded = () => {
+    if (autoNext && selectedSurah < 114) {
+      shouldAutoPlayRef.current = true;
+      activeAyahRef.current = 1;
+      setSelectedSurah(prev => prev + 1);
+      setActiveAyah(1);
+      setAudioProgress({ current: 0, duration: 0 });
+    } else {
+      setIsPlaying(false);
+    }
+  };
+
+  const handleSeek = (e) => {
+    const val = Number(e.target.value);
+    if (audioRef.current && Number.isFinite(val)) {
+      audioRef.current.currentTime = val;
+      setAudioProgress(prev => ({ ...prev, current: val }));
     }
   };
 
@@ -167,6 +215,22 @@ export default function Quran() {
     setSelectedSurah(surahNumber);
     setActiveAyah(1);
     setShowSurahDropdown(false);
+    setShowBookmarksPanel(false);
+  };
+
+  const jumpToBookmark = (surahNum, ayahNum) => {
+    setShowBookmarksPanel(false);
+    if (surahNum === selectedSurah) {
+      activeAyahRef.current = ayahNum;
+      setActiveAyah(ayahNum);
+      const el = document.getElementById(`ayah-${ayahNum}`);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+    stopAudioIfPlaying();
+    activeAyahRef.current = ayahNum;
+    setSelectedSurah(surahNum);
+    setActiveAyah(ayahNum);
   };
 
   const handleReciterSelect = (id) => {
@@ -277,6 +341,54 @@ export default function Quran() {
         </div>
 
         <div className={styles.actions}>
+          <div className={styles.dropdownWrapper}>
+            <button
+              className={`${styles.iconBtn} ${showBookmarksPanel ? styles.iconBtnActive : ''}`}
+              onClick={() => setShowBookmarksPanel(!showBookmarksPanel)}
+              title="الآيات المحفوظة"
+            >
+              <BookmarkCheck size={20} />
+              {bookmarks.length > 0 && <span className={styles.bookmarkCountBadge}>{bookmarks.length}</span>}
+            </button>
+
+            {showBookmarksPanel && (
+              <div className={styles.bookmarksPopover}>
+                <div className={styles.bookmarksHeader}>
+                  <span>الآيات المحفوظة ({bookmarks.length})</span>
+                </div>
+                {bookmarks.length === 0 ? (
+                  <p className={styles.bookmarksEmpty}>اضغط على أيقونة الحفظ بجانب أي آية لحفظها هنا.</p>
+                ) : (
+                  <div className={styles.bookmarksList}>
+                    {bookmarks.map((bm) => {
+                      const bmSurah = surahs.find(s => s.number === bm.surah);
+                      const bmLabel = bmSurah ? bmSurah.name : `السورة ${bm.surah}`;
+                      return (
+                        <div key={`${bm.surah}:${bm.ayah}`} className={styles.bookmarkRow}>
+                          <button
+                            type="button"
+                            className={styles.bookmarkJumpBtn}
+                            onClick={() => jumpToBookmark(bm.surah, bm.ayah)}
+                          >
+                            <span className={styles.bookmarkSurahName}>{bmLabel}</span>
+                            <span className={styles.bookmarkAyahTag}>الآية {bm.ayah}</span>
+                          </button>
+                          <button
+                            type="button"
+                            className={styles.bookmarkRemoveBtn}
+                            onClick={() => toggleBookmark(bm.surah, bm.ayah)}
+                            title="حذف الإشارة"
+                          >
+                            <Trash2 size={14} />
+                          </button>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
           <button
             className={`${styles.iconBtn} ${showTafsir ? styles.iconBtnActive : ''}`}
             onClick={() => setShowTafsir(!showTafsir)}
@@ -292,6 +404,20 @@ export default function Quran() {
             <Settings2 size={20} />
           </button>
         </div>
+      </div>
+
+      {/* Quick Surah Shortcuts */}
+      <div className={styles.quickSurahsBar}>
+        {QUICK_SURAHS.map(item => (
+          <button
+            key={item.number}
+            type="button"
+            onClick={() => selectSurah(item.number)}
+            className={`${styles.quickSurahChip} ${selectedSurah === item.number ? styles.quickSurahChipActive : ''}`}
+          >
+            {item.label}
+          </button>
+        ))}
       </div>
 
       <div className={styles.readerArea}>
@@ -361,30 +487,69 @@ export default function Quran() {
       </div>
 
       <div className={styles.audioPlayer}>
-        <div className={styles.playerInfo}>
-          <div className={styles.playerInfoRow}>
-            {isPlaying && (
-              <div className={styles.waveform} aria-hidden="true">
-                <span /><span /><span /><span />
-              </div>
-            )}
-            <span className={styles.reciterName}>{currentReciterObj.name}</span>
+        <div className={styles.audioPlayerTop}>
+          <div className={styles.playerInfo}>
+            <div className={styles.playerInfoRow}>
+              {isPlaying && (
+                <div className={styles.waveform} aria-hidden="true">
+                  <span /><span /><span /><span />
+                </div>
+              )}
+              <span className={styles.reciterName}>{currentReciterObj.name}</span>
+            </div>
+            <span className={styles.nowPlaying}>
+              {t('home.surah')} {currentSurahObj?.name.replace('سُورَةُ ', '') || '...'}
+            </span>
           </div>
-          <span className={styles.nowPlaying}>
-            {t('home.surah')} {currentSurahObj?.name.replace('سُورَةُ ', '') || '...'}
-          </span>
+          <div className={styles.playerControls}>
+            <button
+              type="button"
+              className={`${styles.controlBtn} ${autoNext ? styles.controlBtnActive : ''}`}
+              onClick={() => setAutoNext(!autoNext)}
+              title={autoNext ? 'إيقاف الانتقال التلقائي للسورة التالية' : 'تفعيل الانتقال التلقائي للسورة التالية'}
+            >
+              <ListRestart size={18} />
+            </button>
+            <button className={styles.controlBtn} onClick={nextSurah} title={t('quran.next_surah')}><FastForward size={20} /></button>
+            <button className={`${styles.controlBtn} ${styles.playBtn} ${isPlaying ? styles.playBtnActive : ''}`} onClick={toggleAudio}>
+              {isPlaying ? <Pause size={22} fill="currentColor" /> : <Play size={22} fill="currentColor" />}
+            </button>
+            <button className={styles.controlBtn} onClick={prevSurah} title={t('quran.prev_surah')}><Rewind size={20} /></button>
+          </div>
         </div>
-        <div className={styles.playerControls}>
-          <button className={styles.controlBtn} onClick={nextSurah} title={t('quran.next_surah')}><FastForward size={20} /></button>
-          <button className={`${styles.controlBtn} ${styles.playBtn} ${isPlaying ? styles.playBtnActive : ''}`} onClick={toggleAudio}>
-            {isPlaying ? <Pause size={24} fill="currentColor" /> : <Play size={24} fill="currentColor" />}
-          </button>
-          <button className={styles.controlBtn} onClick={prevSurah} title={t('quran.prev_surah')}><Rewind size={20} /></button>
+        <div className={styles.audioScrubberRow}>
+          <span className={styles.audioTime}>{formatAudioTime(audioProgress.current)}</span>
+          <input
+            type="range"
+            min={0}
+            max={audioProgress.duration || 0}
+            value={audioProgress.current}
+            onChange={handleSeek}
+            disabled={!audioProgress.duration}
+            className={styles.audioRange}
+            aria-label="تقديم أو تأخير التلاوة"
+          />
+          <span className={styles.audioTime}>{formatAudioTime(audioProgress.duration)}</span>
         </div>
         <audio
           ref={audioRef}
           src={audioSrc}
-          onEnded={() => setIsPlaying(false)}
+          onCanPlay={() => {
+            if (shouldAutoPlayRef.current && audioRef.current) {
+              shouldAutoPlayRef.current = false;
+              audioRef.current.play().then(() => setIsPlaying(true)).catch(() => setIsPlaying(false));
+            }
+          }}
+          onLoadedMetadata={(e) => {
+            setAudioProgress({ current: 0, duration: e.currentTarget.duration || 0 });
+          }}
+          onTimeUpdate={(e) => {
+            setAudioProgress({
+              current: e.currentTarget.currentTime || 0,
+              duration: e.currentTarget.duration || 0
+            });
+          }}
+          onEnded={handleAudioEnded}
         />
       </div>
     </div>

@@ -48,11 +48,29 @@
 
 .searchIcon {
   position: absolute;
-  top: 50%;
+  top: 21px;
   inset-inline-start: 14px;
   transform: translateY(-50%);
   color: rgba(253, 230, 138, 0.85);
   pointer-events: none;
+}
+
+.searchCount {
+  display: inline-block;
+  margin-top: 8px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #FDE68A;
+}
+
+.emptyState {
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-8);
+  text-align: center;
+  color: var(--text-gray);
+  font-weight: 700;
 }
 
 .searchInput {
@@ -126,8 +144,40 @@
 .cardHeader {
   width: 100%;
   display: flex;
-  justify-content: flex-start;
+  justify-content: space-between;
+  align-items: center;
   margin-bottom: var(--spacing-2);
+}
+
+.cardMiniActions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.miniActionBtn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: 1px solid var(--border-light);
+  background: var(--white);
+  color: var(--text-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.miniActionBtn:hover {
+  color: var(--primary-emerald);
+  border-color: var(--primary-emerald);
+}
+
+.miniActionActive {
+  background: var(--primary-emerald);
+  color: #ffffff;
+  border-color: var(--primary-emerald);
 }
 
 .numberBadge {

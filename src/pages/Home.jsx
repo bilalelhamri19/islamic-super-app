@@ -28,7 +28,7 @@ import { usePrayerContext } from '../context/prayerContext';
 import { PRESET_CITIES } from '../hooks/usePrayerTimes';
 import { formatHijriDate } from '../lib/hijri';
 import { RECITERS } from '../lib/reciters';
-import { getUserStats, getChallengeTarget, STATS_UPDATED_EVENT } from '../lib/stats';
+import { getUserStats, getChallengeTarget, setChallengeTarget, STATS_UPDATED_EVENT } from '../lib/stats';
 import styles from './Home.module.css';
 
 const DAILY_VERSES = [
@@ -65,14 +65,14 @@ export default function Home() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [copiedKey, setCopiedKey] = useState(null);
   const audioRef = useRef(null);
-  const { prayers, nextPrayer, timeLeft, hijri, cityId, selectCity, isLoading } = usePrayerContext();
+  const { prayers, sunrise, nextPrayer, timeLeft, hijri, cityId, selectCity, isLoading } = usePrayerContext();
 
   const dayOfWeek = new Date().getDay();
   const verse = DAILY_VERSES[dayOfWeek];
   const hadith = DAILY_HADITHS[dayOfWeek];
 
   const [stats, setStats] = useState(() => getUserStats());
-  const [challengeTarget, setChallengeTarget] = useState(() => getChallengeTarget());
+  const [challengeTarget, setChallengeTargetState] = useState(() => getChallengeTarget());
 
   const [lastRead, setLastRead] = useState(() => {
     try {
@@ -97,7 +97,7 @@ export default function Home() {
   useEffect(() => {
     const handleSync = () => {
       setStats(getUserStats());
-      setChallengeTarget(getChallengeTarget());
+      setChallengeTargetState(getChallengeTarget());
       try {
         const savedRead = localStorage.getItem('mizan_last_read');
         if (savedRead) setLastRead(JSON.parse(savedRead));
@@ -149,11 +149,35 @@ export default function Home() {
 
   const hijriDisplay = formatHijriDate('ar', hijri);
 
+  const currentCityName = PRESET_CITIES.find(c => c.id === cityId)?.nameAr || 'الدار البيضاء';
+
   const handleCopy = (key, text, source) => {
     navigator.clipboard?.writeText(`«${text}» — ${source}`).then(() => {
       setCopiedKey(key);
       setTimeout(() => setCopiedKey(null), 1800);
     }).catch(() => {});
+  };
+
+  const handleCopyPrayers = () => {
+    if (!prayers) return;
+    const lines = [
+      `أوقات الصلاة — ${currentCityName}${hijriDisplay ? ` (${hijriDisplay})` : ''}`,
+      `الفجر: ${prayers.Fajr || '--:--'}`,
+      sunrise ? `الشروق: ${sunrise}` : null,
+      `الظهر: ${prayers.Dhuhr || '--:--'}`,
+      `العصر: ${prayers.Asr || '--:--'}`,
+      `المغرب: ${prayers.Maghrib || '--:--'}`,
+      `العشاء: ${prayers.Isha || '--:--'}`
+    ].filter(Boolean).join('\n');
+
+    navigator.clipboard?.writeText(lines).then(() => {
+      setCopiedKey('prayers');
+      setTimeout(() => setCopiedKey(null), 1800);
+    }).catch(() => {});
+  };
+
+  const handleTargetChange = (nextVal) => {
+    setChallengeTargetState(setChallengeTarget(nextVal));
   };
 
   return (
@@ -198,6 +222,12 @@ export default function Home() {
                 </select>
               </label>
               {hijriDisplay && <span className={styles.heroDatePill}>{hijriDisplay}</span>}
+              {sunrise && (
+                <span className={styles.heroDatePill}>
+                  <Sunrise size={13} />
+                  الشروق {sunrise}
+                </span>
+              )}
             </div>
 
             <div className={styles.currentPrayer}>
@@ -212,6 +242,19 @@ export default function Home() {
           </div>
 
           <div className={styles.prayerDeck}>
+            <div className={styles.prayerDeckHeader}>
+              <span className={styles.prayerDeckTitle}>مواقيت اليوم</span>
+              <button
+                type="button"
+                className={styles.prayerCopyBtn}
+                onClick={handleCopyPrayers}
+                disabled={!prayers}
+                title="نسخ مواقيت الصلاة"
+              >
+                {copiedKey === 'prayers' ? <Check size={13} /> : <Copy size={13} />}
+                <span>{copiedKey === 'prayers' ? 'تم النسخ' : 'نسخ المواقيت'}</span>
+              </button>
+            </div>
             {['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'].map(p => {
               const Icon = PRAYER_ICONS[p];
               const isNext = p === nextPrayer;
@@ -326,6 +369,21 @@ export default function Home() {
                 />
               </svg>
               <span className={styles.svgRingText}>{challengePercent}%</span>
+            </div>
+          </div>
+          <div className={styles.targetPresetsRow}>
+            <span className={styles.targetPresetsLabel}>هدف اليوم:</span>
+            <div className={styles.targetPresets}>
+              {[5, 10, 20, 30].map(val => (
+                <button
+                  key={val}
+                  type="button"
+                  onClick={() => handleTargetChange(val)}
+                  className={`${styles.targetChip} ${challengeTarget === val ? styles.targetChipActive : ''}`}
+                >
+                  {val}
+                </button>
+              ))}
             </div>
           </div>
           <Button variant="secondary" className={styles.fullBtn} onClick={() => navigate('/quran')}>

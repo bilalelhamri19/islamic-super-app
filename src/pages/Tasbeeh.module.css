@@ -42,6 +42,30 @@
   color: rgba(255, 255, 255, 0.85);
 }
 
+.headerActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.soundToggleBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(253, 230, 138, 0.3);
+  background: rgba(255, 255, 255, 0.14);
+  color: #FDE68A;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.soundToggleBtn:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
 .statsBadge {
   display: flex;
   align-items: center;
@@ -95,10 +119,99 @@
   gap: var(--spacing-3);
 }
 
+.selectorTopRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
 .selectorLabel {
   font-size: 0.9rem;
   font-weight: 800;
   color: var(--text-charcoal);
+}
+
+.addCustomBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 11px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(13, 92, 75, 0.25);
+  background: var(--primary-light);
+  color: var(--primary-emerald);
+  font-family: inherit;
+  font-size: 0.76rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.customForm {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--secondary-ivory);
+  border: 1px solid var(--border-light);
+}
+
+.customInput,
+.customTargetInput {
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+  background: var(--white);
+  color: var(--text-charcoal);
+  font-family: inherit;
+  font-size: 0.84rem;
+  outline: none;
+}
+
+.customFormRow {
+  display: flex;
+  gap: 8px;
+}
+
+.customTargetInput {
+  width: 90px;
+}
+
+.customSaveBtn {
+  flex: 1;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--primary-emerald);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.zikrChipRight {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.deleteCustomBtn {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: none;
+  background: rgba(220, 38, 38, 0.12);
+  color: #DC2626;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.zikrChipActive .deleteCustomBtn {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FCA5A5;
 }
 
 .zikrChips {

@@ -47,9 +47,20 @@ const playSound = (type) => {
   }
 };
 
+const COMPLETED_LEVELS_KEY = 'mizan_completed_levels';
+
 export default function Game() {
   const { t } = useTranslation();
   const [userStats, setUserStats] = useState(() => getUserStats());
+  const [completedLevels, setCompletedLevels] = useState(() => {
+    try {
+      const saved = localStorage.getItem(COMPLETED_LEVELS_KEY);
+      if (saved) return JSON.parse(saved);
+    } catch {
+      // Ignore malformed data
+    }
+    return [];
+  });
 
   const [activeLevel, setActiveLevel] = useState(null);
   const [currentIdx, setCurrentIdx] = useState(0);
@@ -114,6 +125,13 @@ export default function Game() {
         playSound('victory');
         setShowConfetti(true);
 
+        setCompletedLevels(prev => {
+          if (prev.includes(activeLevel)) return prev;
+          const updated = [...prev, activeLevel];
+          localStorage.setItem(COMPLETED_LEVELS_KEY, JSON.stringify(updated));
+          return updated;
+        });
+
         const nextStats = updateUserStats(stats => {
           const currentLevel = stats.level ?? 1;
           const isNewUnlock = activeLevel === currentLevel;
@@ -131,6 +149,8 @@ export default function Game() {
 
   const handleResetLevelProgress = () => {
     if (window.confirm(t('learning.confirm_reset'))) {
+      localStorage.removeItem(COMPLETED_LEVELS_KEY);
+      setCompletedLevels([]);
       setUserStats(resetAllProgress());
     }
   };
@@ -323,10 +343,22 @@ export default function Game() {
         </div>
       </div>
 
+      {completedLevels.length >= 8 && (
+        <div className={styles.masteryBanner}>
+          <Trophy size={26} className={styles.masteryIcon} />
+          <div>
+            <strong>مبارك لك! وسام إتمام مسار العلم</strong>
+            <span>أتممت جميع المستويات والألغاز الـ 80 بنجاح.</span>
+          </div>
+        </div>
+      )}
+
       <div className={styles.levelPath}>
         {[1, 2, 3, 4, 5, 6, 7, 8].map(level => {
           const isUnlocked = level <= userStats.level;
           const isCurrent = level === userStats.level;
+          const isDone = completedLevels.includes(level) || userStats.level > level;
+          const questionCount = QUIZ_QUESTIONS[level]?.length || 10;
           const levelTitle = t('learning.level', { level });
           const levelDesc = t(`learning.levels.${level}`);
 
@@ -338,7 +370,16 @@ export default function Game() {
                 </div>
                 <Card className={`${styles.levelCard} ${!isUnlocked ? styles.lockedCard : ''}`}>
                   <div className={styles.cardHeaderInfo}>
-                    <span className={styles.levelTag}>{levelTitle}</span>
+                    <div className={styles.levelMetaRow}>
+                      <span className={styles.levelTag}>{levelTitle}</span>
+                      <span className={styles.questionCountBadge}>{questionCount} أسئلة</span>
+                      {isDone && (
+                        <span className={styles.completedLevelBadge}>
+                          <Check size={12} />
+                          مكتمل
+                        </span>
+                      )}
+                    </div>
                     <h3 className={styles.levelTitle}>{levelDesc}</h3>
                   </div>
                   {isUnlocked ? (

@@ -151,6 +151,14 @@
   margin-bottom: var(--spacing-3);
 }
 
+.levelMetaRow {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
 .levelTag {
   display: inline-block;
   background: var(--primary-light);
@@ -159,7 +167,57 @@
   border-radius: var(--radius-full);
   font-size: 0.76rem;
   font-weight: 800;
-  margin-bottom: 8px;
+}
+
+.questionCountBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--secondary-ivory);
+  border: 1px solid var(--border-light);
+  color: var(--text-gray);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.completedLevelBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  background: var(--accent-success-soft);
+  color: var(--accent-success);
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.masteryBanner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: var(--spacing-4) var(--spacing-5);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #FEF3C7 0%, #ECFDF5 100%);
+  border: 1px solid rgba(200, 147, 46, 0.45);
+  box-shadow: var(--shadow-sm);
+}
+
+.masteryBanner strong {
+  display: block;
+  font-size: 1rem;
+  color: var(--primary-emerald);
+}
+
+.masteryBanner span {
+  font-size: 0.84rem;
+  color: var(--text-slate);
+}
+
+.masteryIcon {
+  color: var(--accent-gold);
+  flex-shrink: 0;
 }
 
 .levelTitle {

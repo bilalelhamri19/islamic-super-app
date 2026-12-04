@@ -87,6 +87,7 @@ export function usePrayerTimes() {
   const [locationPref, setLocationPref] = useState(() => getSavedLocation());
   const [data, setData] = useState({
     prayers: null,
+    sunrise: null,
     nextPrayer: null,
     timeLeft: null,
     hijri: null,
@@ -129,6 +130,7 @@ export function usePrayerTimes() {
         PRAYERS.forEach(p => {
           if (timings[p]) prayerTimes[p] = timings[p].split(' ')[0];
         });
+        const sunriseTime = timings.Sunrise ? timings.Sunrise.split(' ')[0] : null;
 
         const tick = () => {
           if (cancelled) return;
@@ -156,6 +158,7 @@ export function usePrayerTimes() {
 
           setData({
             prayers: prayerTimes,
+            sunrise: sunriseTime,
             nextPrayer: nextP,
             timeLeft: formatTimeLeft(msLeft),
             hijri,

@@ -128,6 +128,88 @@
   box-shadow: 0 6px 16px rgba(13, 92, 75, 0.24);
 }
 
+.tabBadge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  background: var(--secondary-ivory);
+  color: var(--text-slate);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabActive .tabBadge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #FDE68A;
+}
+
+.tabBadgeDone {
+  background: var(--accent-success-soft);
+  color: var(--accent-success);
+}
+
+.tabActive .tabBadgeDone {
+  background: #FDE68A;
+  color: #052820;
+}
+
+.sectionCompleteBanner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: var(--spacing-4) var(--spacing-5);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(135deg, #ECFDF5 0%, #FEF3C7 100%);
+  border: 1px solid rgba(16, 185, 129, 0.35);
+  box-shadow: var(--shadow-sm);
+}
+
+.sectionCompleteText {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: var(--text-charcoal);
+}
+
+.sectionCompleteText strong {
+  display: block;
+  font-size: 0.98rem;
+  color: var(--primary-emerald);
+}
+
+.sectionCompleteText span {
+  font-size: 0.84rem;
+  color: var(--text-slate);
+}
+
+.sectionCompleteIcon {
+  color: var(--accent-gold);
+  flex-shrink: 0;
+}
+
+.nextSectionBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: var(--radius-full);
+  border: none;
+  background: var(--primary-emerald);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nextSectionBtn:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 14px rgba(13, 92, 75, 0.24);
+}
+
 /* ── Adhkar List ── */
 .adhkarList {
   display: flex;

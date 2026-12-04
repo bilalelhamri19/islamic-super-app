@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search } from 'lucide-react';
+import { Search, Copy, Check, Volume2, VolumeX } from 'lucide-react';
 import styles from './Names.module.css';
 
 const NAMES_OF_ALLAH = [
@@ -108,6 +108,41 @@ const NAMES_OF_ALLAH = [
 export default function Names() {
   const { t } = useTranslation();
   const [query, setQuery] = useState('');
+  const [copiedId, setCopiedId] = useState(null);
+  const [playingId, setPlayingId] = useState(null);
+
+  useEffect(() => {
+    return () => {
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    };
+  }, []);
+
+  const copyName = (item) => {
+    navigator.clipboard?.writeText(`${item.name} — ${item.meaning}`).then(() => {
+      setCopiedId(item.id);
+      setTimeout(() => setCopiedId(null), 1600);
+    }).catch(() => {});
+  };
+
+  const speakName = (item) => {
+    if (!('speechSynthesis' in window)) return;
+    if (playingId === item.id) {
+      window.speechSynthesis.cancel();
+      setPlayingId(null);
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(`${item.name}. ${item.meaning}`);
+    utterance.lang = 'ar-SA';
+    utterance.rate = 0.85;
+    const voices = window.speechSynthesis.getVoices();
+    const arabicVoice = voices.find(v => v.lang.startsWith('ar'));
+    if (arabicVoice) utterance.voice = arabicVoice;
+    utterance.onend = () => setPlayingId(null);
+    utterance.onerror = () => setPlayingId(null);
+    setPlayingId(item.id);
+    window.speechSynthesis.speak(utterance);
+  };
 
   const normalizedQuery = query.trim().replace(/[\u064B-\u065F\u0670]/g, '');
   const filteredNames = normalizedQuery
@@ -134,20 +169,52 @@ export default function Names() {
             placeholder={t('names.search_placeholder')}
             className={styles.searchInput}
           />
+          {normalizedQuery && (
+            <span className={styles.searchCount}>
+              عرض {filteredNames.length} من 99
+            </span>
+          )}
         </div>
       </div>
 
-      <div className={styles.gridContainer}>
-        {filteredNames.map((item) => (
-          <div key={item.id} className={styles.nameCard}>
-            <div className={styles.cardHeader}>
-              <span className={styles.numberBadge}>{item.id}</span>
-            </div>
-            <h3 className={styles.arabicName}>{item.name}</h3>
-            <p className={styles.nameMeaning}>{item.meaning}</p>
-          </div>
-        ))}
-      </div>
+      {filteredNames.length === 0 ? (
+        <div className={styles.emptyState}>
+          لم يتم العثور على اسم مطابق لـ «{query}»
+        </div>
+      ) : (
+        <div className={styles.gridContainer}>
+          {filteredNames.map((item) => {
+            const isPlaying = playingId === item.id;
+            return (
+              <div key={item.id} className={styles.nameCard}>
+                <div className={styles.cardHeader}>
+                  <span className={styles.numberBadge}>{item.id}</span>
+                  <div className={styles.cardMiniActions}>
+                    <button
+                      type="button"
+                      className={`${styles.miniActionBtn} ${isPlaying ? styles.miniActionActive : ''}`}
+                      onClick={() => speakName(item)}
+                      title="استماع"
+                    >
+                      {isPlaying ? <VolumeX size={13} /> : <Volume2 size={13} />}
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.miniActionBtn}
+                      onClick={() => copyName(item)}
+                      title="نسخ الاسم والمعنى"
+                    >
+                      {copiedId === item.id ? <Check size={13} /> : <Copy size={13} />}
+                    </button>
+                  </div>
+                </div>
+                <h3 className={styles.arabicName}>{item.name}</h3>
+                <p className={styles.nameMeaning}>{item.meaning}</p>
+              </div>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 }

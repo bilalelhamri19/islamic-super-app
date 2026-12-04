@@ -173,6 +173,7 @@
 }
 
 .iconBtn {
+  position: relative;
   width: 42px;
   height: 42px;
   display: flex;
@@ -184,6 +185,165 @@
   border-radius: var(--radius-lg);
   cursor: pointer;
   transition: all 0.2s;
+}
+
+.bookmarkCountBadge {
+  position: absolute;
+  top: -5px;
+  inset-inline-end: -5px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: var(--radius-full);
+  background: #C8932E;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #052820;
+}
+
+.bookmarksPopover {
+  position: absolute;
+  top: calc(100% + 10px);
+  inset-inline-end: 0;
+  width: 265px;
+  max-width: calc(100vw - 40px);
+  background: var(--white);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  z-index: 60;
+  overflow: hidden;
+  color: var(--text-charcoal);
+}
+
+.bookmarksHeader {
+  padding: 12px 14px;
+  background: var(--secondary-ivory);
+  border-bottom: 1px solid var(--border-light);
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: var(--primary-emerald);
+}
+
+.bookmarksEmpty {
+  padding: 18px 14px;
+  font-size: 0.82rem;
+  color: var(--text-gray);
+  text-align: center;
+  line-height: 1.6;
+}
+
+.bookmarksList {
+  max-height: 250px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.bookmarkRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.bookmarkRow:last-child {
+  border-bottom: none;
+}
+
+.bookmarkJumpBtn {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  font-family: inherit;
+  cursor: pointer;
+  padding: 4px;
+  text-align: start;
+}
+
+.bookmarkSurahName {
+  font-family: var(--font-arabic);
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--text-charcoal);
+}
+
+.bookmarkAyahTag {
+  font-size: 0.74rem;
+  font-weight: 800;
+  color: var(--primary-emerald);
+  background: var(--primary-light);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+}
+
+.bookmarkRemoveBtn {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-md);
+  border: none;
+  background: var(--secondary-ivory);
+  color: var(--text-gray);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.bookmarkRemoveBtn:hover {
+  color: #DC2626;
+  background: #FEE2E2;
+}
+
+.quickSurahsBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+
+.quickSurahsBar::-webkit-scrollbar {
+  display: none;
+}
+
+.quickSurahChip {
+  flex: 0 0 auto;
+  padding: 7px 14px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-light);
+  background: var(--white);
+  color: var(--text-slate);
+  font-family: var(--font-arabic);
+  font-size: 0.96rem;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: var(--shadow-xs);
+  transition: all 0.2s ease;
+}
+
+.quickSurahChip:hover {
+  border-color: var(--primary-emerald);
+  color: var(--primary-emerald);
+}
+
+.quickSurahChipActive {
+  background: var(--primary-emerald);
+  color: #ffffff;
+  border-color: var(--primary-emerald);
+  box-shadow: 0 4px 12px rgba(13, 92, 75, 0.22);
 }
 
 .iconBtn:hover {
@@ -399,21 +559,55 @@
 /* ── Floating Audio Player ── */
 .audioPlayer {
   position: fixed;
-  bottom: 22px;
+  bottom: 20px;
   left: 50%;
   transform: translateX(-50%);
-  background: rgba(5, 40, 32, 0.94);
+  background: rgba(5, 40, 32, 0.95);
   backdrop-filter: blur(18px);
   color: #ffffff;
-  padding: 12px 24px;
-  border-radius: var(--radius-full);
+  padding: 12px 22px;
+  border-radius: var(--radius-2xl);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.34);
+  z-index: 95;
+  border: 1px solid rgba(253, 230, 138, 0.26);
+  width: min(460px, calc(100vw - 32px));
+}
+
+.audioPlayerTop {
   display: flex;
   align-items: center;
-  gap: 24px;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.32);
-  z-index: 95;
-  border: 1px solid rgba(253, 230, 138, 0.24);
-  max-width: calc(100vw - 32px);
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.audioScrubberRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  direction: ltr;
+}
+
+.audioTime {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: rgba(253, 230, 138, 0.86);
+  font-variant-numeric: tabular-nums;
+  min-width: 38px;
+  text-align: center;
+}
+
+.audioRange {
+  flex: 1;
+  accent-color: #C8932E;
+  height: 4px;
+  cursor: pointer;
+}
+
+.controlBtnActive {
+  color: #FDE68A !important;
 }
 
 .playerInfo {
@@ -505,7 +699,7 @@
 
 @media (max-width: 900px) {
   .container {
-    padding-bottom: 136px;
+    padding-bottom: 164px;
   }
 
   .header {
@@ -534,9 +728,8 @@
     transform: none;
     width: auto;
     max-width: none;
-    justify-content: space-between;
     padding: 10px 16px;
-    gap: 12px;
+    gap: 8px;
   }
 }
 

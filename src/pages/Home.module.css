@@ -173,6 +173,46 @@
   border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
+.prayerDeckHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px 4px;
+}
+
+.prayerDeckTitle {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: rgba(253, 230, 138, 0.9);
+}
+
+.prayerCopyBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: var(--radius-full);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.prayerCopyBtn:hover:not(:disabled) {
+  background: rgba(253, 230, 138, 0.22);
+  border-color: rgba(253, 230, 138, 0.45);
+  color: #FDE68A;
+}
+
+.prayerCopyBtn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .prayerItem {
   display: flex;
   align-items: center;
@@ -555,6 +595,53 @@
   width: 100%;
 }
 
+.targetPresetsRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--border-light);
+}
+
+.targetPresetsLabel {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-gray);
+}
+
+.targetPresets {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.targetChip {
+  min-width: 34px;
+  height: 28px;
+  padding: 0 9px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border-light);
+  background: var(--secondary-ivory);
+  color: var(--text-slate);
+  font-family: inherit;
+  font-size: 0.78rem;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.targetChip:hover {
+  border-color: var(--primary-emerald);
+  color: var(--primary-emerald);
+}
+
+.targetChipActive {
+  background: var(--primary-emerald);
+  color: #ffffff;
+  border-color: var(--primary-emerald);
+}
+
 /* ── Resume & Audio Stack ── */
 .resumeColumn {
   display: flex;
@@ -700,6 +787,11 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
     padding: 8px;
     gap: 6px;
+  }
+
+  .prayerDeckHeader {
+    grid-column: 1 / -1;
+    padding: 2px 4px 4px;
   }
 
   .prayerItem {

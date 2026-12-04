@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshCcw, Volume2, VolumeX, RotateCcw, CheckCircle2, Sun, Moon, Copy, Check } from 'lucide-react';
+import { RefreshCcw, Volume2, VolumeX, RotateCcw, CheckCircle2, Sun, Moon, Copy, Check, Sparkles, ArrowLeft } from 'lucide-react';
 import { updateUserStats } from '../lib/stats';
 import styles from './Adhkar.module.css';
 
@@ -169,6 +169,17 @@ export default function Adhkar() {
 
   const filteredAdhkar = ADHKAR_DATA.filter(a => a.type === activeTab);
   const completedCount = filteredAdhkar.filter(a => (counts[a.id] || 0) >= a.target).length;
+  const isSectionComplete = filteredAdhkar.length > 0 && completedCount === filteredAdhkar.length;
+
+  const TABS = [
+    { id: 'morning', icon: Sun },
+    { id: 'evening', icon: Moon },
+    { id: 'sleep', icon: Moon },
+    { id: 'prayer', icon: Sun },
+    { id: 'dua', icon: Sparkles }
+  ];
+  const currentTabIndex = TABS.findIndex(tab => tab.id === activeTab);
+  const nextTab = TABS[(currentTabIndex + 1) % TABS.length];
 
   const incrementCount = (id, target) => {
     const current = counts[id] || 0;
@@ -248,42 +259,46 @@ export default function Adhkar() {
 
       {/* Tab Switcher */}
       <div className={styles.tabBar}>
-        <button
-          className={`${styles.tabBtn} ${activeTab === 'morning' ? styles.tabActive : ''}`}
-          onClick={() => setActiveTab('morning')}
-        >
-          <Sun size={16} />
-          {t('adhkar.morning')}
-        </button>
-        <button
-          className={`${styles.tabBtn} ${activeTab === 'evening' ? styles.tabActive : ''}`}
-          onClick={() => setActiveTab('evening')}
-        >
-          <Moon size={16} />
-          {t('adhkar.evening')}
-        </button>
-        <button
-          className={`${styles.tabBtn} ${activeTab === 'sleep' ? styles.tabActive : ''}`}
-          onClick={() => setActiveTab('sleep')}
-        >
-          <Moon size={16} />
-          {t('adhkar.sleep')}
-        </button>
-        <button
-          className={`${styles.tabBtn} ${activeTab === 'prayer' ? styles.tabActive : ''}`}
-          onClick={() => setActiveTab('prayer')}
-        >
-          <Sun size={16} />
-          {t('adhkar.prayer')}
-        </button>
-        <button
-          className={`${styles.tabBtn} ${activeTab === 'dua' ? styles.tabActive : ''}`}
-          onClick={() => setActiveTab('dua')}
-        >
-          <Sun size={16} />
-          {t('adhkar.dua')}
-        </button>
+        {TABS.map(tab => {
+          const TabIcon = tab.icon;
+          const items = ADHKAR_DATA.filter(a => a.type === tab.id);
+          const doneInTab = items.filter(a => (counts[a.id] || 0) >= a.target).length;
+          const allDone = items.length > 0 && doneInTab === items.length;
+          return (
+            <button
+              key={tab.id}
+              className={`${styles.tabBtn} ${activeTab === tab.id ? styles.tabActive : ''}`}
+              onClick={() => setActiveTab(tab.id)}
+            >
+              <TabIcon size={16} />
+              <span>{t(`adhkar.${tab.id}`)}</span>
+              <span className={`${styles.tabBadge} ${allDone ? styles.tabBadgeDone : ''}`}>
+                {allDone ? '✓' : `${doneInTab}/${items.length}`}
+              </span>
+            </button>
+          );
+        })}
       </div>
+
+      {isSectionComplete && (
+        <div className={styles.sectionCompleteBanner}>
+          <div className={styles.sectionCompleteText}>
+            <Sparkles size={20} className={styles.sectionCompleteIcon} />
+            <div>
+              <strong>تقبّل الله طاعتك!</strong>
+              <span>أتممت جميع {t(`adhkar.${activeTab}`)} بنجاح.</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            className={styles.nextSectionBtn}
+            onClick={() => setActiveTab(nextTab.id)}
+          >
+            <span>{t(`adhkar.${nextTab.id}`)}</span>
+            <ArrowLeft size={15} />
+          </button>
+        </div>
+      )}
 
       {/* Adhkar List */}
       <div className={styles.adhkarList}>
